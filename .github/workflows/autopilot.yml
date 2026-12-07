@@ -42,7 +42,7 @@ jobs:
       - uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          prompt: "/autopilot"
+          prompt: "/autopilot  — 끝내기 전에 반드시: 만든 PR 링크, 또는 PR을 못 만든 이유를 이슈 댓글로 남긴다. 처리한 이슈가 있으면 그 이슈에, 없으면 제목이 자동 실행 보고인 이슈에 단다."
           claude_args: |
             --max-turns 120
             --allowedTools "Bash,Read,Write,Edit,Glob,Grep,Task,WebSearch,WebFetch"
