@@ -26,7 +26,7 @@ var Core = (function () {
     { id: 'tray', name: '큰 쿨링 트레이', stage: '식히기', line: '배출 뒤 빨리 식어서 쓴맛 −0.4, 산미 +0.3.', art: 'tray' }
   ];
 
-  var R = { tick: 30, startBT: 92, startRoR: 14, yellow: 150, fc: 196, maxTicks: 34, burn: 232, pay: 60, beanCost: 10, rent: 150, startCash: 30 };
+  var R = { dt: 5, startBT: 92, startRoR: 14, yellow: 150, fc: 196, maxT: 1020, burn: 232, pay: 60, beanCost: 10, rent: 150, startCash: 30 };
 
   function bean(id) { for (var i = 0; i < BEANS.length; i++) if (BEANS[i].id === id) return BEANS[i]; return null; }
   function has(gear, id) { return gear.indexOf(id) >= 0; }
@@ -60,50 +60,51 @@ var Core = (function () {
     return 'dry';
   }
 
-  // 한 칸(30초) 진행. h = 화력 1~5, a = 바람 0 닫음, 1 반, 2 열림
+  // dt초(게임 시간) 진행. 실제로는 1초에 5초씩 흘러 15분 로스팅이 3분 안에 끝난다. h = 화력 1~5, a = 바람 0 닫음, 1 반, 2 열림
   function step(s, h, a) {
+    var dt = R.dt, k = 1 - Math.pow(0.5, dt / 30);
     if (s.done) return s;
     var b = bean(s.beanId), day = DAYS[s.dayIdx], cyc = has(s.gear, 'cyclone');
     var airCool = cyc ? 0.9 : 1.4;
     var wet = s.bt < R.yellow ? Math.max(0, s.moist - 10.5) * 3.0 : 0;
     var hot = day.weather === 'hot' ? 1.2 : 0;
     var target = 3.2 * h + 3 + hot - a * airCool - (s.bt - 90) * 0.055 - wet - b.dense * 1.0;
-    if (s.fcAt !== null && s.t - s.fcAt < 2) target -= 2.2; // 1차 크랙 직후 잠깐 꺾임
+    if (s.fcAt !== null && s.t - s.fcAt < 60) target -= 2.2; // 1차 크랙 직후 잠깐 꺾임
     var prevRoR = s.ror;
-    s.ror = s.ror + (target - s.ror) * 0.5;
-    s.bt = s.bt + s.ror / 2;
-    s.t += 1;
+    s.ror = s.ror + (target - s.ror) * k;
+    s.bt = s.bt + s.ror * dt / 60;
+    s.t += dt;
 
     // 그을림: 낮은 온도에서 센 불
-    if (h === 5 && s.bt < 125) { s.scorch += (b.dense ? 0.6 : 1); if (s.scorch >= 1.5 && !s._scorchLog) { s._scorchLog = 1; s.log.push({ t: s.t, k: 'warn', text: '앗, 그을린 냄새가 나요. 초반 센 불이 생두 겉을 태웠어요.' }); } }
+    if (h === 5 && s.bt < 125) { s.scorch += (b.dense ? 0.6 : 1) * dt / 30; if (s.scorch >= 1.5 && !s._scorchLog) { s._scorchLog = 1; s.log.push({ t: s.t, k: 'warn', text: '앗, 그을린 냄새가 나요. 초반 센 불이 생두 겉을 태웠어요.' }); } }
     // 연기
     if (s.bt > 180) {
       var vent = a === 0 ? 1.0 : a === 1 ? 0.5 : 0.15;
       if (cyc) vent *= 0.5;
-      s.smoke = clamp(s.smoke + (s.bt - 180) / 18 * vent - 0.35, 0, 10);
+      s.smoke = clamp(s.smoke + ((s.bt - 180) / 18 * vent - 0.35) * dt / 30, 0, 10);
     }
     if (s.dryEnd === null && s.bt >= R.yellow) { s.dryEnd = s.t; s.log.push({ t: s.t, k: 'info', text: '생두가 노랗게 변했어요. 풀 냄새가 빵 굽는 냄새로 바뀌어요. 건조 끝.' }); }
     if (s.fcAt === null && s.bt >= R.fc) { s.fcAt = s.t; s.log.push({ t: s.t, k: 'crack', text: '탁… 타닥! 1차 크랙이에요. 이제부터는 숨을 세면서.' }); }
     if (s.fcAt !== null) {
       if (s.ror < 2.5 && !s.baked) { s.baked = 1; s.log.push({ t: s.t, k: 'warn', text: '온도가 거의 안 올라요. 이대로 끌면 맛이 납작해져요.' }); }
-      if (s.t - s.fcAt >= 2 && s.ror > prevRoR + 0.6) { s.flick += 1; if (s.flick === 2) s.log.push({ t: s.t, k: 'warn', text: '크랙 뒤에 온도가 다시 치솟아요. 끝맛이 텁텁해질 수 있어요.' }); }
+      if (s.t - s.fcAt >= 60 && s.ror > prevRoR + 0.6 * dt / 30) { s.flick += dt / 30; if (s.flick >= 2 && !s._flickLog) { s._flickLog = 1; }; if (s.flick >= 2 && s._flickLog === 1) { s._flickLog = 2; s.log.push({ t: s.t, k: 'warn', text: '크랙 뒤에 온도가 다시 치솟아요. 끝맛이 텁텁해질 수 있어요.' }); } }
     }
     if (s.smoke > 6 && !s._smokeLog) { s._smokeLog = 1; s.log.push({ t: s.t, k: 'warn', text: '연기가 드럼 안에 고여요. 바람을 열어 주세요.' }); }
     s.hist.push({ t: s.t, bt: s.bt, ror: s.ror, h: h, a: a });
-    if (s.bt >= R.burn || s.t >= R.maxTicks) { s.burnt = s.bt >= R.burn; s.done = true; s.log.push({ t: s.t, k: 'warn', text: s.burnt ? '너무 갔어요. 기름이 배어 나와요. 자동으로 뺐어요.' : '시간이 너무 길어졌어요. 자동으로 뺐어요.' }); }
+    if (s.bt >= R.burn || s.t >= R.maxT) { s.burnt = s.bt >= R.burn; s.done = true; s.log.push({ t: s.t, k: 'warn', text: s.burnt ? '너무 갔어요. 기름이 배어 나와요. 자동으로 뺐어요.' : '시간이 너무 길어졌어요. 자동으로 뺐어요.' }); }
     return s;
   }
 
   function canDrop(s) { return s.fcAt !== null && !s.done; }
   function drop(s) { s.done = true; return s; }
 
-  function fmt(t) { var sec = 60 + t * R.tick; return Math.floor(sec / 60) + ':' + ('0' + (sec % 60)).slice(-2); }
+  function fmt(t) { var sec = 60 + Math.round(t); return Math.floor(sec / 60) + ':' + ('0' + (sec % 60)).slice(-2); }
 
   // 컵 맛과 "배치가 지나온 길"
   function cup(s) {
     var b = bean(s.beanId), day = DAYS[s.dayIdx], gear = s.gear;
-    var total = s.t + 2; // 투입부터 전환점까지 1분(2칸) 포함
-    var dryT = (s.dryEnd || s.t) + 2;
+    var total = s.t + 60; // 투입부터 전환점까지 1분 포함
+    var dryT = (s.dryEnd || s.t) + 60;
     var maill = (s.fcAt || s.t) - (s.dryEnd || s.t);
     var dev = s.fcAt === null ? 0 : s.t - s.fcAt;
     var devR = dev / total, mR = maill / total;
@@ -120,7 +121,7 @@ var Core = (function () {
       if (base.dryEnd !== null && s.dryEnd !== null) extra = s.dryEnd - base.dryEnd;
     }
     s.moistWhy.forEach(function (w) {
-      path.push({ k: null, v: 0, why: w.cause + (w.via ? ' (' + w.via + ')' : '') + ' → ' + w.text + ' → 건조 ' + fmt(dryT - 2) + (extra > 0 ? ' (마른 생두보다 ' + extra * 30 + '초 김)' : ' (거의 그대로)') });
+      path.push({ k: null, v: 0, why: w.cause + (w.via ? ' (' + w.via + ')' : '') + ' → ' + w.text + ' → 건조 ' + fmt(dryT - 60) + (extra > 0 ? ' (마른 생두보다 ' + extra + '초 김)' : ' (거의 그대로)') });
     });
     if (day.weather === 'hot') path.push({ k: null, v: 0, why: '더운 로스팅실 → 온도가 평소보다 빨리 오름' });
 
@@ -136,7 +137,7 @@ var Core = (function () {
     if (extra > 0 && mR >= 0.32 && mR <= 0.46) path[path.length - 1].why = '건조가 길었지만 ' + path[path.length - 1].why;
     // 디벨롭
     var dp = Math.round(devR * 100);
-    if (dev < 2) { add('sweet', -1.0, '디벨롭 ' + fmt(dev - 2).replace(/^0:/, '') + '초 → 덜 익어 풋내'); add('acid', 0.4, '디벨롭이 짧아 신맛이 날카로움'); }
+    if (dev < 45) { add('sweet', -1.0, '디벨롭 ' + dev + '초 → 덜 익어 풋내'); add('acid', 0.4, '디벨롭이 짧아 신맛이 날카로움'); }
     else {
       add('body', devR * 4, '디벨롭 ' + dp + '% → 바디가 붙음');
       if (devR > 0.22) add('acid', -(devR - 0.22) * 10, '디벨롭 ' + dp + '% → 오래 끌어 산미가 죽음');
