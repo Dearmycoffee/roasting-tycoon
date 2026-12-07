@@ -69,7 +69,25 @@ button{font:inherit;color:inherit;cursor:pointer}
 .path .d.up{color:var(--good)} .path .d.dn{color:var(--bad)}
 .quote{font-family:var(--serif);font-size:18px;margin:10px 0}
 .note{background:#fffaf0;border:1px solid var(--line);border-radius:4px;padding:18px 20px;transform:rotate(-1deg);box-shadow:0 4px 12px rgba(60,30,10,.12);font-family:var(--serif)}
-@media (max-width:520px){.gauges{grid-template-columns:repeat(2,1fr)} h1{font-size:23px}}
+.roastgrid{display:grid;grid-template-columns:130px 1fr;gap:12px;align-items:center;margin:10px 0}
+#drum{width:130px;height:130px;image-rendering:pixelated;border-radius:16px}
+.senses div{padding:3px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.senses .lab{display:inline-block;width:3em;color:var(--muted);font-size:13px}
+.beanpic{display:block;width:100%;max-width:480px;height:auto;image-rendering:pixelated;border-radius:12px;margin:8px 0}
+.beanpic.sm{width:96px;flex:none;margin:0}
+.sense{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line)}
+.btn.small{font-size:14px;padding:6px 12px;flex:none}
+.taste{margin:0;padding-left:20px;font-family:var(--serif);font-size:18px} .taste .flaw{color:var(--bad)}
+details summary{cursor:pointer;padding:6px 0}
+.dummy{}
+.rule{font-size:14px;color:var(--accent);margin-top:2px}
+.read{background:#fbefd8;border-radius:10px;padding:8px 12px;margin:8px 0} .read ul{margin:4px 0;padding-left:18px}
+.target{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0}
+.strip{position:relative;height:26px;margin:8px 0}
+.bandbar{position:absolute;inset:6px 0;border-radius:7px}
+.zone{position:absolute;top:0;bottom:0;border:3px solid var(--good);border-radius:9px;background:rgba(79,122,58,.12)}
+.now{position:absolute;top:-4px;width:4px;height:34px;background:#fff;border:2px solid var(--ink);border-radius:3px;transform:translateX(-50%)}
+@media (max-width:520px){.roastgrid{grid-template-columns:100px 1fr} #drum{width:100px;height:100px} .gauges{grid-template-columns:repeat(2,1fr)} h1{font-size:23px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
