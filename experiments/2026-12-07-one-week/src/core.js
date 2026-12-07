@@ -4,19 +4,22 @@ var Core = (function () {
 
   // 생두 (가상 농장 + 가공). moist = 수분 %, dense = 밀도(0 낮음, 1 높음)
   var BEANS = [
-    { id: 'cumbre', name: '라 쿰브레 워시드', from: '콜롬비아', moist: 11.0, dense: 1, acid: 6.5, sweet: 6.0, body: 5.0, bitter: 2.0, note: '붉은 사과, 캐러멜' },
-    { id: 'sol', name: '솔 나센치 내추럴', from: '브라질', moist: 10.4, dense: 0, acid: 4.0, sweet: 6.8, body: 6.5, bitter: 2.4, note: '땅콩, 밀크초콜릿' },
-    { id: 'haru', name: '하루 워시드', from: '에티오피아', moist: 10.8, dense: 1, acid: 8.0, sweet: 6.0, body: 4.0, bitter: 1.5, note: '자스민, 레몬' }
+    { id: 'cumbre', name: '라 쿰브레 워시드', from: '콜롬비아', moist: 11.0, dense: 1, acid: 6.5, sweet: 6.0, body: 5.0, bitter: 2.0, note: '붉은 사과, 캐러멜',
+      look: { col: [96, 138, 118], size: 1.0, even: 0.9, defects: 1 }, eye: '청록빛이 도는 고른 콩. 가운데 홈이 곧게 나 있어요.', hand: '작은 돌처럼 단단하고 묵직해요. 열을 천천히 먹을 것 같아요.', nose: '풋사과 껍질, 마른 풀.', dev: '붉은 사과, 캐러멜' },
+    { id: 'sol', name: '솔 나센치 내추럴', from: '브라질', moist: 10.4, dense: 0, acid: 4.0, sweet: 6.8, body: 6.5, bitter: 2.4, note: '땅콩, 밀크초콜릿',
+      look: { col: [150, 150, 96], size: 0.85, even: 0.6, defects: 3 }, eye: '누르스름한 콩, 크기가 들쭉날쭉. 깨진 콩이 몇 개 보여요.', hand: '가볍고 손톱으로 누르면 들어갈 듯 물러요. 불을 세게 주면 겉부터 탈 것 같아요.', nose: '건초, 땅콩 껍질, 말린 과일.', dev: '땅콩, 밀크초콜릿' },
+    { id: 'haru', name: '하루 워시드', from: '에티오피아', moist: 10.8, dense: 1, acid: 8.0, sweet: 6.0, body: 4.0, bitter: 1.5, note: '자스민, 레몬',
+      look: { col: [128, 160, 112], size: 0.75, even: 0.85, defects: 0 }, eye: '작고 길쭉한 연둣빛 콩. 고르고 깨끗해요.', hand: '작은데 단단하고 매끈해요.', nose: '마른 꽃잎, 레몬 껍질.', dev: '자스민, 레몬, 꿀' }
   ];
 
   // 하루하루: 날씨와 주문
   var DAYS = [
     { id: 'mon', label: '월요일', weather: 'clear', wName: '맑음', wLine: '창밖이 맑아요. 습도도 보통이에요.',
-      cust: { name: '골목 끝 동네 카페', who: '미정 사장님', want: '라떼에 넣을 단 원두요.', conds: [{ k: 'sweet', op: '>=', v: 7.3 }, { k: 'bitter', op: '<=', v: 3.0 }] } },
+      cust: { name: '골목 끝 동네 카페', who: '미정 사장님', want: '우유랑 섞었을 때 초콜릿처럼 달았으면 해요. 쓰면 손님들이 설탕을 찾거든요.', conds: [{ k: 'sweet', op: '>=', v: 7.3 }, { k: 'bitter', op: '<=', v: 3.0 }] } },
     { id: 'tue', label: '화요일', weather: 'rain', wName: '비', wLine: '밤새 비가 왔어요. 창고 생두가 눅눅해졌어요.',
-      cust: { name: '언덕 위 스페셜티 카페', who: '도윤 바리스타', want: '핸드드립으로 낼, 밝은데 달기도 한 원두요.', conds: [{ k: 'acid', op: '>=', v: 7.6 }, { k: 'sweet', op: '>=', v: 7.3 }] } },
+      cust: { name: '언덕 위 스페셜티 카페', who: '도윤 바리스타', want: '핸드드립으로 낼 거예요. 레몬처럼 산뜻했으면 좋겠는데, 시기만 하면 안 돼요. 단맛이 받쳐 줘야 해요.', conds: [{ k: 'acid', op: '>=', v: 7.6 }, { k: 'sweet', op: '>=', v: 7.3 }] } },
     { id: 'wed', label: '수요일', weather: 'hot', wName: '더움', wLine: '아침부터 더워요. 로스팅실이 금방 달아올라요.',
-      cust: { name: '역 앞 콜드브루 가게', who: '하나 사장님', want: '찬물에 오래 우려도 묵직하고, 쓰지는 않은 원두요.', conds: [{ k: 'body', op: '>=', v: 7.4 }, { k: 'bitter', op: '<=', v: 4.2 }] } }
+      cust: { name: '역 앞 콜드브루 가게', who: '하나 사장님', want: '얼음이 녹아도 묵직하게 남는 맛이요. 대신 탄 맛은 질색이에요.', conds: [{ k: 'body', op: '>=', v: 7.4 }, { k: 'bitter', op: '<=', v: 4.2 }] } }
   ];
 
   // 장비: 각각 "어느 단계에서 배치의 무엇을 바꾸나" 한 줄 (docs/design-principle.md)
@@ -171,6 +174,34 @@ var Core = (function () {
     return 'rgb(30,18,12)';
   }
 
-  return { BEANS: BEANS, DAYS: DAYS, GEAR: GEAR, R: R, bean: bean, newRoast: newRoast, step: step, canDrop: canDrop, drop: drop, cup: cup, judge: judge, phaseOf: phaseOf, fmt: fmt, beanColor: beanColor, moistureOf: moistureOf };
+  function senses(s) {
+    var b = bean(s.beanId), bt = s.bt, dev = s.fcAt === null ? -1 : s.t - s.fcAt;
+    var color = bt < 120 ? '연한 초록' : bt < 150 ? '연노랑' : bt < 170 ? '황갈색' : bt < 190 ? '시나몬색' : bt < 205 ? '밀크초콜릿색' : bt < 218 ? '진한 갈색' : bt < 228 ? '다크초콜릿색, 기름기가 비쳐요' : '까맣고 번들거려요';
+    var smell = bt < 120 ? '젖은 풀, 짚 냄새' : bt < 150 ? '고소한 건초 냄새' : bt < 172 ? '빵 굽는 냄새' : bt < 196 ? '캐러멜, 볶은 견과 냄새' : bt < 207 ? b.dev + ' 같은 향' : bt < 217 ? '다크초콜릿, 구운 견과' : '쌉쌀하게 그을린 냄새';
+    if (s.smoke > 6) smell += '. 연기가 매캐해요';
+    var sound = dev < 0 ? (bt > 185 ? '드럼 속이 조용해요… 곧 터질 것 같아요' : '드럼이 돌며 생두가 사락사락 쓸려요') : dev < 50 ? '탁… 타닥 타닥! 크랙이 한창이에요' : dev < 110 ? '크랙이 띄엄띄엄 잦아들어요' : bt > 220 ? '치직… 2차 크랙이 시작될 것 같아요' : '크랙이 거의 멎었어요';
+    var smoke = s.smoke < 1 ? (bt > 170 ? '얇은 흰 김' : '김이 거의 없어요') : s.smoke < 4 ? '흰 연기가 조금' : s.smoke < 7 ? '연기가 짙어져요' : '회색 연기가 드럼에 고여요';
+    return { color: color, smell: smell, sound: sound, smoke: smoke };
+  }
+
+  // 한 모금 마신 느낌 (숫자 대신 말)
+  function taste(res) {
+    var c = res.cup, w = [], flaw = [];
+    w.push(c.sweet >= 7.3 ? '꿀처럼 달아요' : c.sweet >= 6.6 ? '은근히 달아요' : '단맛이 잘 안 느껴져요');
+    w.push(c.acid >= 7.6 ? '레몬처럼 밝게 튀어요' : c.acid >= 5.5 ? '산뜻한 산미가 살짝 있어요' : c.acid >= 4.5 ? '산미는 차분해요' : '산미는 거의 없어요');
+    w.push(c.body >= 7.4 ? '입안을 묵직하게 채워요' : c.body >= 5.5 ? '무게감은 적당해요' : '가볍고 물처럼 빠져요');
+    w.push(c.bitter > 4.2 ? '끝이 쓰고 오래 남아요' : c.bitter > 3.0 ? '끝에 쌉쌀함이 조금 남아요' : '쓴맛 없이 깔끔하게 끝나요');
+    res.path.forEach(function (p) {
+      if (/풋내/.test(p.why)) flaw.push('풋풋한 풀 냄새가 스쳐요');
+      if (/텁텁/.test(p.why)) flaw.push('끝맛이 텁텁해요');
+      if (/스모키/.test(p.why)) flaw.push('연기 냄새가 배었어요');
+      if (/그을/.test(p.why)) flaw.push('어딘가 탄 맛이 나요');
+      if (/납작/.test(p.why)) flaw.push('맛이 밋밋하게 납작해요');
+      if (/탄 맛/.test(p.why)) flaw.push('탄 맛이 강해요');
+    });
+    return { words: w, flaws: flaw };
+  }
+
+  return { senses: senses, taste: taste, BEANS: BEANS, DAYS: DAYS, GEAR: GEAR, R: R, bean: bean, newRoast: newRoast, step: step, canDrop: canDrop, drop: drop, cup: cup, judge: judge, phaseOf: phaseOf, fmt: fmt, beanColor: beanColor, moistureOf: moistureOf };
 })();
 if (typeof module !== 'undefined') module.exports = Core;
