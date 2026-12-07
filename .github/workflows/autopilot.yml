@@ -1,0 +1,48 @@
+# 자동 실행: 몇 시간마다 docs/autopilot.md 규칙대로 한 가지 일을 하고 PR을 연다.
+# PR은 Charlie가 보고 합친다. 이슈에 ai-agent 꼬리표를 붙이면 그때도 바로 돈다.
+name: Autopilot (자동 실행)
+on:
+  schedule:
+    - cron: "17 */4 * * *"   # 4시간마다 (UTC). 더 자주/덜 자주는 이 줄만 바꾼다
+  workflow_dispatch: {}       # Actions 탭에서 "Run workflow"로 바로 돌리기
+  issues:
+    types: [labeled]
+concurrency:
+  group: autopilot
+  cancel-in-progress: false
+jobs:
+  run:
+    if: github.event_name != 'issues' || github.event.label.name == 'ai-agent'
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      id-token: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 화면 확인 도구 (Playwright)
+        run: pip install playwright && python -m playwright install --with-deps chromium
+      - name: git 사용자
+        run: |
+          git config user.name "claude-autopilot"
+          git config user.email "autopilot@users.noreply.github.com"
+      - uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: "/autopilot"
+          claude_args: |
+            --max-turns 120
+            --allowedTools "Bash,Read,Write,Edit,Glob,Grep,Task"

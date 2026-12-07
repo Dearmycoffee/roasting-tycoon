@@ -1,0 +1,42 @@
+# main에 합쳐질 때마다 본판과 시도들을 웹 주소 하나로 올린다.
+# (GitHub Pages: 공개 저장소면 무료, 비공개 저장소는 유료 요금제에서만)
+name: Pages (웹 주소)
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.d.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: 목록 페이지 만들기
+        run: |
+          mkdir -p site && cp -r game site/game && cp -r experiments site/experiments
+          {
+            echo '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>커피 로스팅 타이쿤</title>'
+            echo '<style>body{font-family:system-ui,sans-serif;max-width:640px;margin:32px auto;padding:0 16px;line-height:1.6}a{color:#1d6b57}li{margin:6px 0}</style>'
+            echo '<h1>커피 로스팅 타이쿤</h1><p><a href="game/"><b>본판 해 보기</b></a></p><h2>새 시도</h2><ul>'
+            for d in $(ls -r experiments 2>/dev/null); do
+              [ -f "experiments/$d/index.html" ] || continue
+              t=$(head -1 "experiments/$d/README.md" 2>/dev/null | sed 's/^# *//')
+              echo "<li><a href=\"experiments/$d/\">$d</a> ${t}</li>"
+            done
+            echo '</ul><p><small>마음에 드는 시도가 있으면 이슈에 "@claude 이 시도를 본판에 넣어 줘"</small></p>'
+          } > site/index.html
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: d
+        uses: actions/deploy-pages@v4
