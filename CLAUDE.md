@@ -16,6 +16,7 @@
 - `docs/log.md` — 실행마다 한 줄씩 쌓는 작업 기록. 지우지 않는다.
 - `docs/questions.md` — Charlie에게 물을 것. 한 번에 하나씩 고를 수 있게.
 - `docs/copy-rules.md` — 화면 문구 규칙. 화면 글을 쓰면 반드시 지킨다.
+- `docs/pillars.md` — 게임의 기둥(무엇을 위한 게임인가). 새 아이디어의 기준.
 
 ## 꼭 지킬 것
 1. 본판(`game/`)은 Charlie가 PR을 합쳐야만 바뀐다. 모든 작업은 새 브랜치 + PR로 낸다.
@@ -27,4 +28,13 @@
 7. 재미 판단은 쓰지 않는다. 대신 "이걸 해 보고 이렇게 느껴지면 성공"을 적는다.
 
 ## 역할 (서로 검토)
-`.claude/agents/`의 기획자, 디자이너, QA, 커피 감수를 필요할 때 불러 서로 검토하게 한다. 큰 변경은 최소 QA와 디자이너의 검토를 거친다.
+`.claude/agents/`의 역할을 필요할 때 불러 서로 검토하게 한다.
+- creative-director: 기둥(`docs/pillars.md`)에 맞는지, 방향 결정
+- planner: 새 시스템 기획, 할 일 순서
+- economy-designer: 돈·생두·평판 흐름, 곡선, 확률
+- ux-designer: 화면 흐름, 배우는 순서, 접근성
+- designer: 생김새(색, 그림, 분위기)
+- qa: 실제로 돌려 보고 깨진 곳 찾기
+- coffee: 커피 현실감
+큰 변경은 최소 qa와 designer(화면이면 ux-designer도)의 검토를 거친다. 새 아이디어는 creative-director가 기둥에 맞는지 먼저 본다.
+숫자를 볼 때는 `balance-check` 스킬, Charlie의 플레이 소감은 `playtest-report` 스킬로 정리한다.
