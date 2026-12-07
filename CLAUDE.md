@@ -37,5 +37,5 @@
 - qa: 실제로 돌려 보고 깨진 곳 찾기
 - coffee: 커피 현실감 (이미 만든 것 감수)
 - coffee-researcher: 커피 업계 깊은 조사 → `docs/research/` (아직 없는 재료 찾기)
-큰 변경은 최소 qa와 designer(화면이면 ux-designer도)의 검토를 거친다. 새 아이디어는 creative-director가 기둥에 맞는지 먼저 본다.
+**여덟 시선이 핵심이다.** 모든 PR 설명 끝에 `.github/pull_request_template.md`의 "여덟 시선" 표를 채운다. 직접 부르지 않은 역할도 그 관점에서 건드리는 게 있는지 한 줄로 따지고, 없으면 "해당 없음 — 이유". 큰 변경은 최소 qa와 designer(화면이면 ux-designer도)를 실제로 부른다. 새 아이디어는 creative-director가 기둥에 맞는지 먼저 본다.
 숫자를 볼 때는 `balance-check` 스킬, Charlie의 플레이 소감은 `playtest-report` 스킬로 정리한다.
