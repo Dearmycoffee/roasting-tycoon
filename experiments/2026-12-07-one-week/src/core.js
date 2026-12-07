@@ -5,11 +5,11 @@ var Core = (function () {
   // 생두 (가상 농장 + 가공). moist = 수분 %, dense = 밀도(0 낮음, 1 높음)
   var BEANS = [
     { id: 'cumbre', name: '라 쿰브레 워시드', from: '콜롬비아', moist: 11.0, dense: 1, acid: 6.5, sweet: 6.0, body: 5.0, bitter: 2.0, note: '붉은 사과, 캐러멜',
-      look: { col: [96, 138, 118], size: 1.0, even: 0.9, defects: 1, kind: 'washed' }, eye: '청록빛이 도는 고른 콩. 가운데 홈이 곧게 나 있어요.', hand: '작은 돌처럼 단단하고 묵직해요.', handRule: '단단한 콩은 열을 천천히 먹어요 → 처음 불을 4~5로', noseRule: '사과·캐러멜 → 볶으면 단맛이 잘 나요', nose: '풋사과 껍질, 마른 풀.', dev: '붉은 사과, 캐러멜' },
+      look: { col: [96, 138, 118], size: 1.0, even: 0.9, defects: 1, kind: 'washed' }, tags: { eye: ['큰 콩', '고름'], hand: ['단단함'], nose: ['사과·캐러멜'] }, eye: '청록빛이 도는 고른 콩. 가운데 홈이 곧게 나 있어요.', hand: '작은 돌처럼 단단하고 묵직해요.', handRule: '단단한 콩은 열을 천천히 먹어요 → 처음 불을 4~5로', noseRule: '사과·캐러멜 → 볶으면 단맛이 잘 나요', nose: '풋사과 껍질, 마른 풀.', dev: '붉은 사과, 캐러멜' },
     { id: 'sol', name: '솔 나센치 내추럴', from: '브라질', moist: 10.4, dense: 0, acid: 4.0, sweet: 6.8, body: 6.5, bitter: 2.4, note: '땅콩, 밀크초콜릿',
-      look: { col: [150, 146, 92], size: 0.85, even: 0.55, defects: 3, kind: 'natural' }, eye: '누르스름한 콩, 크기가 들쭉날쭉. 깨진 콩이 몇 개 보여요.', hand: '가볍고 손톱으로 누르면 들어갈 듯 물러요.', handRule: '무른 콩은 겉이 잘 타요 → 처음 2분은 불을 4 이하로', noseRule: '땅콩·초콜릿 → 바디가 묵직하고 단 쪽이에요', nose: '건초, 땅콩 껍질, 말린 과일.', dev: '땅콩, 밀크초콜릿' },
+      look: { col: [150, 146, 92], size: 0.85, even: 0.55, defects: 3, kind: 'natural' }, tags: { eye: ['작은 콩', '들쭉날쭉'], hand: ['무름'], nose: ['땅콩·초콜릿'] }, eye: '누르스름한 콩, 크기가 들쭉날쭉. 깨진 콩이 몇 개 보여요.', hand: '가볍고 손톱으로 누르면 들어갈 듯 물러요.', handRule: '무른 콩은 겉이 잘 타요 → 처음 2분은 불을 4 이하로', noseRule: '땅콩·초콜릿 → 바디가 묵직하고 단 쪽이에요', nose: '건초, 땅콩 껍질, 말린 과일.', dev: '땅콩, 밀크초콜릿' },
     { id: 'haru', name: '하루 워시드', from: '에티오피아', moist: 10.8, dense: 1, acid: 8.0, sweet: 6.0, body: 4.0, bitter: 1.5, note: '자스민, 레몬',
-      look: { col: [124, 158, 116], size: 0.72, even: 0.85, defects: 0, kind: 'washed', long: 1 }, eye: '작고 길쭉한 연둣빛 콩. 고르고 깨끗해요.', hand: '작은데 단단하고 매끈해요.', handRule: '단단한 콩은 열을 천천히 먹어요 → 처음 불을 4~5로', noseRule: '꽃·레몬 → 밝은 산미가 강한 콩이에요', nose: '마른 꽃잎, 레몬 껍질.', dev: '자스민, 레몬, 꿀' }
+      look: { col: [124, 158, 116], size: 0.72, even: 0.85, defects: 0, kind: 'washed', long: 1 }, tags: { eye: ['작은 콩', '고름'], hand: ['단단함'], nose: ['꽃·레몬'] }, eye: '작고 길쭉한 연둣빛 콩. 고르고 깨끗해요.', hand: '작은데 단단하고 매끈해요.', handRule: '단단한 콩은 열을 천천히 먹어요 → 처음 불을 4~5로', noseRule: '꽃·레몬 → 밝은 산미가 강한 콩이에요', nose: '마른 꽃잎, 레몬 껍질.', dev: '자스민, 레몬, 꿀' }
   ];
 
   // 하루하루: 날씨와 주문
@@ -129,6 +129,7 @@ var Core = (function () {
     s.moistWhy.forEach(function (w) {
       path.push({ k: null, v: 0, rule: 'wet', why: w.cause + (w.via ? ' (' + w.via + ')' : '') + ' → ' + w.text + ' → 건조 ' + fmt(dryT - 60) + (extra > 0 ? ' (마른 생두보다 ' + extra + '초 김)' : ' (거의 그대로)') });
     });
+    if (b.dense) path.push({ k: null, v: 0, rule: 'hard', why: '단단한 콩 → 노랗게 되기까지 ' + fmt((s.dryEnd || s.t)) + ' 걸림' });
     if (day.weather === 'hot') path.push({ k: null, v: 0, rule: 'hot', why: '더운 로스팅실 → 온도가 평소보다 빨리 오름' });
 
     // 로스팅 정도
@@ -138,19 +139,19 @@ var Core = (function () {
     add('bitter', -0.5 + r * 4, '배출 ' + Math.round(s.bt) + '℃ → 쓴맛', 'dark');
     // 마이야르 비율
     var mp = Math.round(mR * 100);
-    if (mR >= 0.32 && mR <= 0.46) add('sweet', 0.6, '마이야르 ' + mp + '% → 갈변이 넉넉해 단맛이 붙음', 'maill');
-    else add('sweet', -0.5, (extra > 0 && mR < 0.32 ? '건조가 길어져 ' : '') + '마이야르 ' + mp + '% → ' + (mR < 0.32 ? '갈변이 짧아 단맛이 덜 붙음' : '갈변이 길어 단맛이 퍼짐'), 'maill');
+    if (mR >= 0.32 && mR <= 0.46) add('sweet', 0.6, '마이야르 ' + mp + '% → 갈변이 넉넉해 단맛이 붙음', 'sweetband');
+    else add('sweet', -0.5, (extra > 0 && mR < 0.32 ? '건조가 길어져 ' : '') + '마이야르 ' + mp + '% → ' + (mR < 0.32 ? '갈변이 짧아 단맛이 덜 붙음' : '갈변이 길어 단맛이 퍼짐'), 'sweetband');
     if (extra > 0 && mR >= 0.32 && mR <= 0.46) path[path.length - 1].why = '건조가 길었지만 ' + path[path.length - 1].why;
     // 디벨롭
     var dp = Math.round(devR * 100);
     if (dev < 45) { add('sweet', -1.0, '디벨롭 ' + dev + '초 → 덜 익어 풋내', 'devshort'); add('acid', 0.4, '디벨롭이 짧아 신맛이 날카로움', 'devshort'); }
     else {
-      add('body', devR * 4, '디벨롭 ' + dp + '% → 바디가 붙음', 'devlong');
-      if (devR > 0.22) add('acid', -(devR - 0.22) * 10, '디벨롭 ' + dp + '% → 오래 끌어 산미가 죽음', 'devlong');
+      add('body', devR * 4, '디벨롭 ' + dp + '% → 바디가 붙음', 'dark');
+      if (devR > 0.22) add('acid', -(devR - 0.22) * 10, '디벨롭 ' + dp + '% → 오래 끌어 산미가 죽음', 'dark');
     }
-    if (s.baked) add('sweet', -0.8, '크랙 뒤 온도가 멈춤 → 맛이 납작해짐', 'flat');
-    if (s.flick >= 2) add('bitter', 0.4, '크랙 뒤 온도가 다시 치솟음 → 끝맛 텁텁', 'flat');
-    if (s.scorch >= 1.5) add('bitter', 0.6, '초반 센 불 → 겉이 그을림', 'scorch');
+    if (s.baked) add('sweet', -0.8, '크랙 뒤 온도가 멈춤 → 맛이 납작해짐', 'sweetband');
+    if (s.flick >= 2) add('bitter', 0.4, '크랙 뒤 온도가 다시 치솟음 → 끝맛 텁텁', 'smoke');
+    if (s.scorch >= 1.5) add('bitter', 0.6, '무른 콩 + 초반 센 불 → 겉이 그을림', 'soft');
     if (s.smoke > 5) add('bitter', r1((s.smoke - 5) * 0.3), '연기 ' + Math.round(s.smoke) + '/10 → 스모키한 쓴맛', 'smoke');
     if (s.burnt) add('bitter', 1.5, '너무 오래 볶음 → 탄 맛', 'dark');
     // 식히기
@@ -230,19 +231,15 @@ var Core = (function () {
 
   // 발견할 규칙: riddle = 스승님 메모(수수께끼), found = 내가 알아낸 말, hit = 이 배치에서 원인과 결과가 함께 보였나
   var LAWS = [
-    { id: 'light', riddle: '밝은 빛에 신맛이 남는다.', found: '일찍(밝게) 뺄수록 산미가 살아요.', hit: function (s, r) { return r.dropT <= 204; } },
-    { id: 'dark', riddle: '깊게 갈수록 무거워지고, 무거운 것은 쓰다.', found: '늦게(진하게) 뺄수록 묵직해지고 쓴맛도 따라와요.', hit: function (s, r) { return r.dropT >= 211; } },
-    { id: 'sweetband', riddle: '단맛은 우유 섞은 초콜릿 빛에서 가장 크다.', found: '밀크초콜릿색(203~208℃)쯤에서 빼면 단맛이 가장 커요.', hit: function (s, r) { return r.dropT >= 203 && r.dropT <= 208 && r.cup.sweet >= 7; } },
-    { id: 'devshort', riddle: '첫 소리에 문을 열면 콩은 아직 덜 깼다.', found: '크랙 뒤 45초도 안 돼 빼면 풀 냄새(풋내)가 나요.', hit: function (s, r) { return r.dev < 45; } },
-    { id: 'devlong', riddle: '탁 소리 뒤에 오래 머물면 몸은 무거워지고 신맛은 잠든다.', found: '크랙 뒤 오래 끌면 바디는 붙고 산미는 죽어요.', hit: function (s, r) { return r.dev >= 120; } },
-    { id: 'maill', riddle: '노랑과 탁 사이, 서두르면 단맛이 따라오지 못한다.', found: '노래진 뒤 크랙까지 너무 빨리 가면 단맛이 덜 붙어요. 노래지면 불을 한 칸 내려 보세요.', hit: function (s, r) { return r.mR < 0.32; } },
-    { id: 'scorch', riddle: '여린 콩은 첫 불에 데인다.', found: '처음부터 불 5로 세게 하면 겉이 그을려 탄 맛이 나요. 무른 콩일수록 잘 타요.', hit: function (s, r) { return s.scorch >= 1.5; } },
-    { id: 'smoke', riddle: '숨 막힌 드럼은 쓴 연기를 삼킨다.', found: '바람을 닫아 두면 연기가 고여 쓴맛이 배요. 크랙 뒤엔 바람을 열어요.', hit: function (s, r) { return s.smoke > 5; } },
-    { id: 'flat', riddle: '탁 소리 뒤에 불을 꺼뜨리면 맛이 눕는다.', found: '크랙 뒤 불을 너무 내리면 온도가 멈춰 맛이 밋밋해져요.', hit: function (s, r) { return !!s.baked || s.flick >= 2; } },
-    { id: 'wet', riddle: '젖은 콩은 먼저 마르고서야 익는다.', found: '비 온 날 생두는 노랗게 되기까지 오래 걸려요. 처음 불을 한 칸 세게.', hit: function (s, r) { return s.moistWhy.length > 0 && r.extra > 0; } },
-    { id: 'hot', riddle: '더운 날의 불은 한 칸 더 크게 들린다.', found: '더운 날엔 온도가 빨리 올라요. 불을 한 칸 약하게.', hit: function (s, r) { return DAYS[s.dayIdx].weather === 'hot'; } },
-    { id: 'flower', riddle: '꽃 냄새 나는 콩은 레몬을 품고 있다.', found: '꽃·레몬 향 생두(하루)는 산미가 강해요.', hit: function (s, r) { return s.beanId === 'haru' && r.cup.acid >= 7.4; } },
-    { id: 'nut', riddle: '땅콩 냄새 나는 콩은 몸이 무겁다.', found: '땅콩·초콜릿 향 생두(솔 나센치)는 바디가 묵직해요.', hit: function (s, r) { return s.beanId === 'sol' && r.cup.body >= 7; } }
+    { id: 'hard', riddle: '단단한 콩은 불을 늦게 알아챈다.', found: '단단한 콩은 익는 데 오래 걸려요 → 불을 세게(4~5).', hit: function (s, r) { return bean(s.beanId).dense && (s.dryEnd || 0) >= 330; } },
+    { id: 'soft', riddle: '무른 콩은 첫 불에 데인다.', found: '무른 콩은 겉이 잘 타요 → 처음엔 불을 약하게(4 이하).', hit: function (s, r) { return s.scorch >= 1.5; } },
+    { id: 'wet', riddle: '젖은 콩은 먼저 마르고서야 익는다.', found: '축축한 콩은 마르는 데 오래 걸려요 → 처음 불을 한 칸 세게.', hit: function (s, r) { return s.moistWhy.length > 0 && r.extra > 0; } },
+    { id: 'hot', riddle: '더운 날의 불은 한 칸 더 크게 들린다.', found: '더운 날엔 빨리 익어요 → 불을 한 칸 약하게.', hit: function (s, r) { return DAYS[s.dayIdx].weather === 'hot'; } },
+    { id: 'devshort', riddle: '탁 소리에 바로 문을 열면 콩은 아직 덜 깼다.', found: '크랙 나자마자 빼면 풀 냄새가 나요 → 조금 기다렸다 빼기.', hit: function (s, r) { return r.dev < 45; } },
+    { id: 'light', riddle: '일찍 꺼낸 콩은 레몬을 남긴다.', found: '일찍(밝게) 빼면 상큼해요.', hit: function (s, r) { return r.dropT <= 204; } },
+    { id: 'sweetband', riddle: '단맛은 우유 섞은 초콜릿 빛에서 가장 크다.', found: '밀크초콜릿색에서 빼면 가장 달아요.', hit: function (s, r) { return r.dropT >= 203 && r.dropT <= 208 && r.cup.sweet >= 7; } },
+    { id: 'dark', riddle: '오래 머문 콩은 무거워지고, 무거운 것은 쓰다.', found: '늦게(진하게) 빼면 묵직해지지만 쓴맛도 따라와요.', hit: function (s, r) { return r.dropT >= 211; } },
+    { id: 'smoke', riddle: '숨 막힌 드럼은 쓴 연기를 삼킨다.', found: '연기가 차면 쓴맛이 배요 → 바람을 열기.', hit: function (s, r) { return s.smoke > 5; } }
   ];
   function discover(s, res, known) { return LAWS.filter(function (L) { return known.indexOf(L.id) < 0 && L.hit(s, res); }).map(function (L) { return L.id; }); }
 

@@ -30,7 +30,7 @@
   function bookBlock(open) {
     var n = S.known.length, all = C.LAWS.length;
     return '<details class="card book"' + (open ? ' open' : '') + '><summary><b>발견 노트</b> <span class="small muted">' + n + ' / ' + all + '</span></summary>' +
-      '<p class="small muted">찢긴 스승님 메모에 수수께끼가 적혀 있어요. 볶아 보면서 뜻을 알아내면 내 말로 채워져요.</p><ul class="small">' +
+      '<p class="small muted">찢긴 스승님 메모예요. 볶아 보면서 뜻을 알아내면 채워져요. 생두의 특징(크기, 단단함, 축축함)과 빼는 때만 알면 돼요.</p><ul class="small">' +
       C.LAWS.map(function (L) { return S.known.indexOf(L.id) >= 0 ? '<li class="found"><b>' + L.found + '</b><br><span class="muted">"' + L.riddle + '"</span></li>' : '<li class="unk">??? <span class="muted">— "' + L.riddle + '"</span></li>'; }).join('') + '</ul></details>';
   }
   function fresh() {
@@ -89,7 +89,8 @@
   function inspect() {
     var b = C.bean(S.look), d = C.DAYS[S.day], mo = C.moistureOf(b, d, S.gear), wet = mo.v > b.moist;
     var seen = S.seen[b.id] || {};
-    var line = function (k, label, text) { return '<div class="sense"><button class="btn ghost small" data-act="sense" data-id="' + k + '">' + label + '</button><div>' + (seen[k] ? text : '<span class="muted">…</span>') + '</div></div>'; };
+    var tags = function (k) { var t = (b.tags[k] || []).slice(); if (k === 'hand' && wet) t.push('축축함'); return t.map(function (x) { return '<span class="chip trait">' + x + '</span>'; }).join(''); };
+    var line = function (k, label, text) { return '<div class="sense"><button class="btn ghost small" data-act="sense" data-id="' + k + '">' + label + '</button><div>' + (seen[k] ? '<div>' + tags(k) + '</div>' + text : '<span class="muted">…</span>') + '</div></div>'; };
     var hand = b.hand + (wet ? ' <b>오늘은 눅눅하고 차가워요.</b> 물을 먹었나 봐요.' : '');
     var eye = b.eye + (wet ? ' 평소보다 색이 짙어 보여요.' : '');
     var notes = S.notes.filter(function (x) { return x.bean === b.id; });
@@ -131,7 +132,7 @@
   function hintFor(s) {
     var ph = C.phaseOf(s);
     if (S.day === 0 && !S.trials && ph === 'dry' && !S.results.length) return '「불 붙이기」를 누르면 시간이 흘러요. 화력과 바람은 언제든 바꿀 수 있고, 1차 크랙(탁!)이 나면 배출할 수 있어요.';
-    var pool = { dry: ['scorch', 'wet', 'hot'], maillard: ['maill'], dev: ['devshort', 'sweetband', 'devlong', 'smoke', 'flat', 'light', 'dark'] }[ph].filter(function (id) { return S.known.indexOf(id) < 0; });
+    var pool = { dry: ['hard', 'soft', 'wet', 'hot'], maillard: ['sweetband'], dev: ['devshort', 'sweetband', 'light', 'dark', 'smoke'] }[ph].filter(function (id) { return S.known.indexOf(id) < 0; });
     if (!pool.length) return '이 단계에서 아는 건 다 알아냈어요.';
     return '스승님 메모 한 줄: <i>"' + law(pool[0]).riddle + '"</i>';
   }
