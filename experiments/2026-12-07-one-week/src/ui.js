@@ -34,7 +34,7 @@
       C.LAWS.map(function (L) { return S.known.indexOf(L.id) >= 0 ? '<li class="found"><b>' + L.found + '</b><br><span class="muted">"' + L.riddle + '"</span></li>' : '<li class="unk">??? <span class="muted">— "' + L.riddle + '"</span></li>'; }).join('') + '</ul></details>';
   }
   function fresh() {
-    S = { screen: 'intro', day: 0, cash: C.R.startCash, gear: [], happy: 0, results: [], roast: null, beanId: null, h: 4, a: 1, res: null, look: null, seen: {}, known: loadKnown(), trial: false, trials: 0, newFound: [], notes: loadNotes(), showGraph: false };
+    S = { screen: 'intro', day: 0, cash: C.R.startCash, gear: [], happy: 0, results: [], roast: null, beanId: null, h: 4, a: 1, res: null, look: null, seen: {}, known: loadKnown(), trial: false, trials: 0, newFound: [], nudges: {}, notes: loadNotes(), showGraph: false };
   }
   fresh();
 
@@ -277,6 +277,7 @@
       '<div class="card"><p class="quote">"' + react + '"</p><p class="small">— ' + d.cust.who + '</p>' +
       '<p class="small">대금 <b>' + won(j.pay) + '</b> − 생두 ' + won(C.R.beanCost) + ' = <b>' + won(j.pay - C.R.beanCost) + '</b> 남음</p></div>') +
       (S.newFound.length ? '<div class="card found-new"><b>새로 알아냈어요!</b><ul>' + S.newFound.map(function (id) { var L = law(id); return '<li>' + L.found + '<br><span class="small muted">"' + L.riddle + '" — 이런 뜻이었어요.</span></li>'; }).join('') + '</ul></div>' : '') +
+      (S.nudge ? '<div class="card nudge"><b>' + (S.nudge.plain ? '스승님 메모 뒷면에 한 줄 더 있었어요' : '문득 스승님 메모가 떠올라요') + '</b><p>' + (S.nudge.plain ? law(S.nudge.id).found : '"' + law(S.nudge.id).riddle + '"') + '</p>' + (S.nudge.plain ? '<p class="small muted">이대로 해 보고 맞으면 발견 노트에 적혀요.</p>' : '<p class="small muted">한 번 더 막히면 더 쉽게 알려 줄게요.</p>') + '</div>' : '') +
       '<div class="card note-new"><b>노트에 적었어요</b><p class="small">' + S.notes[S.notes.length - 1].text + '</p></div>' +
       '<details><summary><b>왜 이런 맛이 났을까?</b></summary>' +
       '<div class="bars">' + bars + '</div>' +
@@ -318,6 +319,13 @@
     stopTimer();
     var s = S.roast; S.res = C.cup(s); S.judge = C.judge(S.day, S.res.cup);
     S.newFound = C.discover(s, S.res, S.known); S.known = S.known.concat(S.newFound); saveKnown();
+    // 막혔을 때 조금씩 더 알려 주기: 맛을 가장 많이 깎은 '모르는 원인' 하나
+    S.nudge = null;
+    var conds = C.DAYS[S.day].cust.conds, bad = S.res.path.filter(function (p) {
+      if (!p.rule || p.rule === 'gear' || S.known.indexOf(p.rule) >= 0 || !p.k) return false;
+      return conds.some(function (q) { return q.k === p.k && (q.op === '>=' ? p.v < 0 : p.v > 0); });
+    }).sort(function (x, y) { return Math.abs(y.v) - Math.abs(x.v); })[0];
+    if (bad && (S.trial || S.judge.n < 2)) { var c = (S.nudges[bad.rule] = (S.nudges[bad.rule] || 0) + 1); S.nudge = { id: bad.rule, plain: c >= 2 }; }
     var tt = C.taste(S.res), dv = s.fcAt === null ? '크랙 전' : '크랙 뒤 ' + (s.t - s.fcAt) + '초';
     if (S.trial) S.cash -= 3; else { S.cash += S.judge.pay - C.R.beanCost; if (S.judge.n === 2) S.happy++; }
     S.notes.push({ bean: s.beanId, text: (S.trial ? '[시험] ' : '') + C.DAYS[S.day].wName + ' · ' + C.bean(s.beanId).name + ' · ' + dv + ', ' + S.res.dropT + '℃ → ' + tt.words.slice(0, 2).join(', ') + (tt.flaws.length ? ', ' + tt.flaws[0] : '') + (S.trial ? '' : ' (' + (S.judge.n === 2 ? '단골이 기뻐함' : S.judge.n === 1 ? '반쯤' : '빗나감') + ')') });
