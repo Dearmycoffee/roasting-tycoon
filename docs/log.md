@@ -7,3 +7,4 @@
 - 2026-12-07 [개선] 역할 셋(creative-director, economy-designer, ux-designer)과 스킬 둘(balance-check, playtest-report), 기둥 초안을 Claude Code Game Studios에서 골라 고쳐 넣음.
 - 2026-12-07 [개선] PR 양식에 여덟 시선 표, 모든 PR이 채우도록 규칙화.
 - 2026-12-07 [아이디어] 한 주 손맛 시연판(턴제 로스팅, 배치가 지나온 길, 픽셀 가게, 마감 장면) — 대화에서 직접
+- 2026-12-07 [개선] 시연판 실시간 3분 로스팅, 그래프 다시. Charlie: 시스템은 재밌음, 재미 요소는 나중에

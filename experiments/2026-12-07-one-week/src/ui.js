@@ -41,7 +41,7 @@
     renderBar();
     var f = { intro: intro, day: day, roast: roast, result: result, gear: gearScreen, end: end }[S.screen];
     app.innerHTML = f();
-    if (S.screen === 'roast') drawGraph();
+    if (S.screen === 'roast') { lastPhase = null; paintRoast(); }
     window.scrollTo(0, 0);
   }
 
@@ -81,52 +81,103 @@
   function hintFor(s) {
     var ph = C.phaseOf(s), d = S.day;
     if (d === 0) {
-      if (ph === 'dry') return tm('건조') + ' 중이에요. 생두 속 물을 빼는 시간. 화력 "세게", 바람 "반쯤"이 무난해요. 처음부터 "아주 세게"는 겉이 그을려요.';
-      if (ph === 'maillard') return tm('마이야르') + ' 단계예요. 단맛이 만들어져요. 크랙이 가까워지면 화력을 한 칸 내려서 ' + tm('RoR') + '이 부드럽게 줄게 하세요.';
-      return tm('1차 크랙') + '! 단 원두를 원하면 1분(2칸) 안팎 뒤에 ' + tm('배출') + '해 보세요. 너무 끌면 쓴맛이 올라와요.';
+      if (ph === 'dry') return tm('건조') + ' 중이에요. 불은 바로 따라오지 않고 30초~1분 뒤에 반응해요. 화력 4, 바람 반쯤이 무난해요. 처음부터 5는 겉이 그을려요.';
+      if (ph === 'maillard') return tm('마이야르') + ' 단계예요. 단맛이 만들어져요. 180℃쯤에서 화력을 한 칸 내려 ' + tm('RoR') + '이 부드럽게 줄게 해 보세요.';
+      return tm('1차 크랙') + '! 단 원두라면 1분 안팎 뒤에 ' + tm('배출') + '. 너무 끌면 쓴맛이 올라와요.';
     }
-    if (d === 1) return ph === 'dry' ? '생두가 젖어 있어서 ' + tm('건조') + '가 길어져요. 건조가 길면 ' + tm('마이야르') + '가 짧아져 단맛이 덜 붙어요.' : ph === 'maillard' ? '밝으면서 달게: 크랙 전까지는 꾸준히 올리세요.' : '밝게 내려면 크랙 뒤 짧게. 그래도 30초는 넘겨야 풋내가 안 나요.';
-    return ph === 'dev' ? '묵직하게 하려면 크랙 뒤 길게. 연기가 고이면 쓴맛이 되니 ' + tm('바람') + '을 열어 두세요.' : '더운 날이라 온도가 빨리 올라요. 화력을 평소보다 한 칸 낮게 생각해 보세요.';
+    if (d === 1) return ph === 'dry' ? '생두가 젖어 있어서 ' + tm('건조') + '가 길어져요. 건조가 길면 ' + tm('마이야르') + '가 짧아져 단맛이 덜 붙어요.' : ph === 'maillard' ? '밝으면서 달게: 크랙 전까지는 꾸준히 올리세요.' : '밝게 내려면 크랙 뒤 짧게. 그래도 45초는 넘겨야 풋내가 안 나요.';
+    return ph === 'dev' ? '묵직하게 하려면 크랙 뒤 2분 넘게. 연기가 고이면 쓴맛이 되니 ' + tm('바람') + '을 열어 두세요.' : '더운 날이라 온도가 빨리 올라요. 화력을 평소보다 한 칸 낮게 생각해 보세요.';
   }
 
+  var timer = null, lastPhase = null;
   function roast() {
-    var s = S.roast, b = C.bean(s.beanId), ph = C.phaseOf(s);
+    var s = S.roast, b = C.bean(s.beanId);
     Scene.set({ roasting: true, bt: s.bt, smoke: s.smoke });
-    var cl = JSON.parse(JSON.stringify(s)); C.step(cl, S.h, S.a); var next = cl.bt;
-    var last = s.log.slice(-2).map(function (l) { return '<div class="' + l.k + '">' + C.fmt(l.t) + ' · ' + l.text + '</div>'; }).join('') || '<div>' + C.fmt(0) + ' · 생두를 넣었어요. 온도가 바닥을 찍고 오르기 시작해요.</div>';
-    var phBar = '<div class="phase"><div style="flex:9;background:#7f9a5a" class="' + (ph === 'dry' ? 'on' : '') + '">건조</div><div style="flex:10;background:#b07a3c" class="' + (ph === 'maillard' ? 'on' : '') + '">마이야르</div><div style="flex:4;background:#6a3a20" class="' + (ph === 'dev' ? 'on' : '') + '">디벨롭</div></div>';
-    var seg = function (act, arr, cur, from) { var o = ''; for (var i = from; i < arr.length; i++) o += '<button data-act="' + act + '" data-id="' + i + '" aria-pressed="' + (i === cur) + '">' + (act === 'heat' ? i : arr[i]) + '</button>'; return o; };
-    var dev = s.fcAt !== null ? s.t - s.fcAt : 0;
+    var seg = function (act, labels, cur, from) { var o = ''; for (var i = from; i < labels.length; i++) o += '<button data-act="' + act + '" data-id="' + i + '" aria-pressed="' + (i === cur) + '">' + labels[i] + '</button>'; return o; };
     return '<p class="kicker">' + C.DAYS[S.day].label + ' · ' + b.name + '</p><h2>로스터 앞에서</h2>' +
+      '<p class="small muted">실제 시간 1초에 로스팅 5초가 흘러요. 한 배치가 3분 안쪽이에요. 화력과 바람은 언제든 바꿀 수 있어요.</p>' +
       '<div class="gauges">' +
-      '<div class="g"><div class="l">시간</div><div class="v">' + C.fmt(s.t) + '</div><div class="s">한 칸 = 30초</div></div>' +
-      '<div class="g"><div class="l">원두 온도</div><div class="v"><span class="swatch" style="background:' + C.beanColor(s.bt) + '"></span>' + Math.round(s.bt) + '℃</div><div class="s">이대로면 다음 칸 약 ' + Math.round(next) + '℃</div></div>' +
-      '<div class="g"><div class="l">' + tm('RoR') + '</div><div class="v">' + s.ror.toFixed(1) + '</div><div class="s">℃/분</div></div>' +
-      '<div class="g"><div class="l">연기</div><div class="v">' + Math.round(s.smoke) + '/10</div><div class="s">' + (s.fcAt !== null ? tm('디벨롭') + ' ' + dev * 30 + '초' : '생두 ' + tm('수분') + ' ' + s.moist + '%') + '</div></div>' +
-      '</div>' + phBar +
-      '<canvas class="graph" id="graph" width="640" height="200" aria-label="원두 온도와 RoR 그래프"></canvas>' +
-      '<div class="log" aria-live="polite">' + last + '</div>' +
-      '<div class="hint">' + hintFor(s) + '</div>' +
-      '<div class="knobs"><span>' + tm('화력') + '</span><div class="seg">' + seg('heat', HEAT, S.h, 1) + '</div>' +
-      '<span>' + tm('바람') + '</span><div class="seg">' + seg('air', AIR, S.a, 0) + '</div></div>' +
-      '<p class="small muted">화력 ' + S.h + ' (' + HEAT[S.h] + ') · 바람 ' + AIR[S.a] + '. 바꾼 값은 다음 칸부터 적용돼요.</p>' +
-      '<div class="row" style="margin:8px 0 16px"><button class="btn" data-act="tick">30초 볶기</button><button class="btn ghost" data-act="tick2">1분 볶기</button>' +
-      '<button class="btn" data-act="drop" ' + (C.canDrop(s) ? '' : 'disabled') + '>' + (C.canDrop(s) ? '배출하기' : '배출 (크랙 뒤에)') + '</button></div>';
+      '<div class="g"><div class="l">로스팅 시간</div><div class="v" id="gT"></div><div class="s" id="gTs"></div></div>' +
+      '<div class="g"><div class="l">원두 온도</div><div class="v" id="gBT"></div><div class="s" id="gBTs"></div></div>' +
+      '<div class="g"><div class="l">' + tm('RoR') + '</div><div class="v" id="gR"></div><div class="s">℃/분</div></div>' +
+      '<div class="g"><div class="l">연기</div><div class="v" id="gS"></div><div class="s" id="gSs"></div></div>' +
+      '</div><div class="phase" id="phase"></div>' +
+      '<canvas class="graph" id="graph" width="720" height="300" aria-label="원두 온도와 RoR 그래프"></canvas>' +
+      '<div class="log" aria-live="polite" id="log"></div>' +
+      '<div class="hint" id="hint"></div>' +
+      '<div class="knobs"><span>' + tm('화력') + '</span><div class="seg" id="segH">' + seg('heat', ['', '1', '2', '3', '4', '5'], S.h, 1) + '</div>' +
+      '<span>' + tm('바람') + '</span><div class="seg" id="segA">' + seg('air', AIR, S.a, 0) + '</div></div>' +
+      '<div class="row" style="margin:8px 0 16px"><button class="btn" data-act="run" id="runBtn">불 붙이기</button>' +
+      '<button class="btn" data-act="drop" id="dropBtn" disabled>배출 (크랙 뒤에)</button></div>';
+  }
+
+  function paintRoast() {
+    var s = S.roast; if (!s || S.screen !== 'roast') return;
+    var ph = C.phaseOf(s), $ = function (id) { return document.getElementById(id); };
+    var cl = JSON.parse(JSON.stringify(s)); for (var i = 0; i < 6 && !cl.done; i++) C.step(cl, S.h, S.a);
+    $('gT').textContent = C.fmt(s.t); $('gTs').textContent = s.fcAt !== null ? '크랙 뒤 ' + (s.t - s.fcAt) + '초' : '생두 수분 ' + s.moist + '%';
+    $('gBT').innerHTML = '<span class="swatch" style="background:' + C.beanColor(s.bt) + '"></span>' + Math.round(s.bt) + '℃';
+    $('gBTs').textContent = '30초 뒤 약 ' + Math.round(cl.bt) + '℃';
+    $('gR').textContent = s.ror.toFixed(1); $('gS').textContent = Math.round(s.smoke) + '/10'; $('gSs').textContent = s.smoke > 6 ? '바람을 열어요' : '괜찮아요';
+    $('phase').innerHTML = '<div style="flex:9;background:#7f9a5a" class="' + (ph === 'dry' ? 'on' : '') + '">건조</div><div style="flex:10;background:#b07a3c" class="' + (ph === 'maillard' ? 'on' : '') + '">마이야르</div><div style="flex:4;background:#6a3a20" class="' + (ph === 'dev' ? 'on' : '') + '">디벨롭</div>';
+    $('log').innerHTML = s.log.slice(-2).map(function (l) { return '<div class="' + l.k + '">' + C.fmt(l.t) + ' · ' + l.text + '</div>'; }).join('') || '<div>' + C.fmt(0) + ' · 생두를 넣었어요. 온도가 바닥을 찍고 오르기 시작해요.</div>';
+    if (lastPhase !== ph) { $('hint').innerHTML = hintFor(s); lastPhase = ph; }
+    var db = $('dropBtn'); db.disabled = !C.canDrop(s); db.textContent = C.canDrop(s) ? '배출하기' : '배출 (크랙 뒤에)';
+    var rb = $('runBtn'); rb.textContent = timer ? '잠깐 멈춤' : (s.t ? '이어서 볶기' : '불 붙이기');
+    Scene.set({ bt: s.bt, smoke: s.smoke });
+    drawGraph();
+  }
+
+  var actx = null;
+  function crackSound() {
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      for (var i = 0; i < 7; i++) {
+        var t0 = actx.currentTime + i * (0.18 + Math.random() * 0.35), len = 0.03;
+        var buf = actx.createBuffer(1, actx.sampleRate * len, actx.sampleRate), d = buf.getChannelData(0);
+        for (var j = 0; j < d.length; j++) d[j] = (Math.random() * 2 - 1) * Math.pow(1 - j / d.length, 3);
+        var src = actx.createBufferSource(), gn = actx.createGain(); gn.gain.value = 0.35;
+        src.buffer = buf; src.connect(gn); gn.connect(actx.destination); src.start(t0);
+      }
+    } catch (e) {}
+  }
+
+  function stopTimer() { if (timer) { clearInterval(timer); timer = null; } }
+  function startTimer() {
+    stopTimer();
+    timer = setInterval(function () {
+      var s = S.roast; if (!s || S.screen !== 'roast') { stopTimer(); return; }
+      var hadFc = s.fcAt;
+      C.step(s, S.h, S.a);
+      if (hadFc === null && s.fcAt !== null) crackSound();
+      if (s.done) { stopTimer(); finishRoast(); } else paintRoast();
+    }, 1000);
   }
 
   function drawGraph() {
     var cv = document.getElementById('graph'); if (!cv) return;
-    var g = cv.getContext('2d'), w = cv.width, h = cv.height, s = S.roast, T = C.R.maxTicks;
-    g.clearRect(0, 0, w, h);
-    var X = function (t) { return 30 + t / T * (w - 40); }, Y = function (bt) { return h - 20 - (bt - 80) / 160 * (h - 30); }, Yr = function (r) { return h - 20 - r / 25 * (h - 30); };
-    g.font = '18px sans-serif'; g.fillStyle = '#b8a48c';
-    [100, 150, 196, 220].forEach(function (v) { g.fillRect(30, Y(v), w - 40, 1); g.fillText(v, 0, Y(v) + 5); });
-    g.fillStyle = '#e9b872'; g.fillRect(X(0), Y(196) - 1, w - 40, 2);
-    function line(arr, f, col, wd) { g.strokeStyle = col; g.lineWidth = wd; g.beginPath(); arr.forEach(function (p, i) { var x = X(p.t), y = f(p); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); }
-    line(s.hist, function (p) { return Yr(p.ror); }, '#e0894a', 3);
-    line(s.hist, function (p) { return Y(p.bt); }, '#7a4626', 4);
-    if (s.fcAt !== null) { g.fillStyle = '#b5562f'; g.fillRect(X(s.fcAt) - 1, 10, 2, h - 30); g.fillText('크랙', X(s.fcAt) + 4, 26); }
-    g.fillStyle = '#7a4626'; g.fillText('원두 온도', w - 110, 24); g.fillStyle = '#e0894a'; g.fillText('RoR', w - 110, 46);
+    var g = cv.getContext('2d'), w = cv.width, h = cv.height, s = S.roast;
+    var L = 52, Rr = 48, T = 34, B = 34, pw = w - L - Rr, ph = h - T - B, TM = 900;
+    if (s.t > TM - 60) TM = s.t + 120;
+    var X = function (t) { return L + t / TM * pw; }, Y = function (bt) { return T + ph - (bt - 80) / 160 * ph; }, Yr = function (r) { return T + ph - r / 20 * ph; };
+    g.clearRect(0, 0, w, h); g.font = '20px sans-serif'; g.textBaseline = 'middle';
+    g.fillStyle = '#fbf4e8'; g.fillRect(L, T, pw, ph);
+    // 가로 눈금 (왼쪽 온도, 오른쪽 RoR)
+    [100, 150, 196, 220].forEach(function (v) { g.fillStyle = v === 196 ? '#e9b872' : '#e6d8c0'; g.fillRect(L, Y(v), pw, v === 196 ? 2 : 1); g.fillStyle = '#7a4626'; g.textAlign = 'right'; g.fillText(v + '°', L - 6, Y(v)); });
+    [0, 10, 20].forEach(function (v) { g.fillStyle = '#d9824a'; g.textAlign = 'left'; g.fillText(v, L + pw + 6, Yr(v)); });
+    // 세로 눈금 (분)
+    g.textAlign = 'center'; g.fillStyle = '#9a8670';
+    for (var m = 2; m * 60 - 60 <= TM; m += 2) { var x = X(m * 60 - 60); g.fillRect(x, T + ph, 1, 6); g.fillText(m + '분', x, T + ph + 18); }
+    // 범례
+    g.textAlign = 'left'; g.fillStyle = '#7a4626'; g.fillRect(L, 10, 22, 4); g.fillText('원두 온도 (왼쪽)', L + 28, 13);
+    g.fillStyle = '#d9824a'; g.fillRect(L + 230, 10, 22, 4); g.fillText('RoR (오른쪽)', L + 258, 13);
+    // 단계 표시
+    function vmark(t, label, col) { var x = X(t); g.fillStyle = col; g.fillRect(x, T, 2, ph); g.textAlign = 'left'; g.fillText(label, x + 6, T + 16); }
+    if (s.dryEnd !== null) vmark(s.dryEnd, '노랑', '#b8a04a');
+    if (s.fcAt !== null) vmark(s.fcAt, '크랙', '#b5562f');
+    function line(f, col, wd) { g.strokeStyle = col; g.lineWidth = wd; g.lineJoin = 'round'; g.beginPath(); s.hist.forEach(function (p, i) { var x = X(p.t), y = f(p); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); }
+    if (s.hist.length > 1) { line(function (p) { return Yr(p.ror); }, '#d9824a', 3); line(function (p) { return Y(p.bt); }, '#7a4626', 4); }
+    var lp = s.hist[s.hist.length - 1]; g.fillStyle = '#7a4626'; g.beginPath(); g.arc(X(lp.t), Y(lp.bt), 6, 0, 7); g.fill();
   }
 
   function result() {
@@ -180,21 +231,12 @@
     el.classList.add('on');
   }
   function finishRoast() {
+    stopTimer();
     var s = S.roast; S.res = C.cup(s); S.judge = C.judge(S.day, S.res.cup);
     S.cash += S.judge.pay - C.R.beanCost; if (S.judge.n === 2) S.happy++;
     S.results.push({ day: C.DAYS[S.day].label, cust: C.DAYS[S.day].cust.name, n: S.judge.n, bean: C.bean(s.beanId).name, drop: S.res.dropT });
     S.screen = 'result'; render();
   }
-  function tick(n) {
-    var s = S.roast;
-    for (var i = 0; i < n && !s.done; i++) {
-      var hadDry = s.dryEnd, hadFc = s.fcAt;
-      C.step(s, S.h, S.a);
-      if (hadDry !== s.dryEnd || hadFc !== s.fcAt) break; // 중요한 순간에는 멈춘다
-    }
-    if (s.done) finishRoast(); else render();
-  }
-
   document.addEventListener('click', function (e) {
     var t = e.target.closest('[data-act]'); if (!t) return;
     var a = t.dataset.act, id = t.dataset.id;
@@ -203,11 +245,9 @@
     document.getElementById('tip').classList.remove('on');
     if (a === 'start') { S.screen = 'day'; render(); }
     else if (a === 'bean') { S.beanId = id; S.roast = C.newRoast(id, S.day, S.gear); S.h = 4; S.a = 1; S.screen = 'roast'; render(); }
-    else if (a === 'heat') { S.h = +id; render(); }
-    else if (a === 'air') { S.a = +id; render(); }
-    else if (a === 'tick') tick(1);
-    else if (a === 'tick2') tick(2);
-    else if (a === 'drop') { C.drop(S.roast); finishRoast(); }
+    else if (a === 'heat' || a === 'air') { if (a === 'heat') S.h = +id; else S.a = +id; t.parentNode.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === t); }); paintRoast(); }
+    else if (a === 'run') { if (timer) stopTimer(); else startTimer(); paintRoast(); }
+    else if (a === 'drop') { stopTimer(); C.drop(S.roast); finishRoast(); }
     else if (a === 'next') { if (S.day < 2) { S.screen = 'gear'; render(); } else { S.screen = 'end'; render(); } }
     else if (a === 'gear') { if (id) S.gear.push(id); S.day++; S.screen = 'day'; render(); }
     else if (a === 'again') { fresh(); render(); }
