@@ -17,6 +17,7 @@
 - `docs/questions.md` — Charlie에게 물을 것. 한 번에 하나씩 고를 수 있게.
 - `docs/copy-rules.md` — 화면 문구 규칙. 화면 글을 쓰면 반드시 지킨다.
 - `docs/pillars.md` — 게임의 기둥(무엇을 위한 게임인가). 새 아이디어의 기준.
+- `docs/design-principle.md` — 설계 원칙: 모든 요소는 배치의 속성 하나를 한 단계에서 바꾼다(아이작식 조합).
 
 ## 꼭 지킬 것
 1. 본판(`game/`)은 Charlie가 PR을 합쳐야만 바뀐다. 모든 작업은 새 브랜치 + PR로 낸다.
