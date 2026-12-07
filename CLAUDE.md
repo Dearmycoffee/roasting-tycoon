@@ -35,6 +35,7 @@
 - ux-designer: 화면 흐름, 배우는 순서, 접근성
 - designer: 생김새(색, 그림, 분위기)
 - qa: 실제로 돌려 보고 깨진 곳 찾기
-- coffee: 커피 현실감
+- coffee: 커피 현실감 (이미 만든 것 감수)
+- coffee-researcher: 커피 업계 깊은 조사 → `docs/research/` (아직 없는 재료 찾기)
 큰 변경은 최소 qa와 designer(화면이면 ux-designer도)의 검토를 거친다. 새 아이디어는 creative-director가 기둥에 맞는지 먼저 본다.
 숫자를 볼 때는 `balance-check` 스킬, Charlie의 플레이 소감은 `playtest-report` 스킬로 정리한다.

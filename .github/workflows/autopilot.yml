@@ -45,4 +45,4 @@ jobs:
           prompt: "/autopilot"
           claude_args: |
             --max-turns 120
-            --allowedTools "Bash,Read,Write,Edit,Glob,Grep,Task"
+            --allowedTools "Bash,Read,Write,Edit,Glob,Grep,Task,WebSearch,WebFetch"
