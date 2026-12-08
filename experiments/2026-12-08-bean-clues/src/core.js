@@ -167,7 +167,7 @@ var Core = (function () {
     if (s.sugar >= 1.5) { add('bitter', 0.5, '단내 나는 콩 + 초반 불 4 이상 → 가장자리가 그을려 재·떫은맛', 'sugar'); add('sweet', -0.4, '가장자리가 그을려 단맛이 눌림', 'sugar'); }
     // 겉과 속
     var inner = Math.round(s.it), ib = bandName(s.it), ob = bandName(s.bt);
-    if (dev >= 45 && s.it < IN_OK) { add('sweet', -0.8, '겉은 ' + ob + '인데 속은 아직 ' + ib + ' → 속이 덜 익어 풀맛', big(b) ? 'big' : 'devshort'); add('acid', 0.3, '속이 덜 익어 신맛이 날카로움', big(b) ? 'big' : 'devshort'); }
+    if (big(b) && dev >= 45 && s.it < IN_OK) { add('sweet', -0.8, '겉은 ' + ob + '인데 속은 아직 ' + ib + ' → 속이 덜 익어 풀맛', 'big'); add('acid', 0.3, '속이 덜 익어 신맛이 날카로움', 'big'); }
     // 크기가 섞인 콩
     var sp = spreadOf(b);
     if (sp >= 4) {
@@ -175,7 +175,7 @@ var Core = (function () {
       if (s.bt + sp > MIX_HI) add('bitter', 0.5, '크기가 들쭉날쭉 → 작은 콩 몇 알이 먼저 탐', 'mixed');
     }
     // 식힘판에 남은 하얀 콩 (퀘이커)
-    if (s.quakersLeft > 0) { var q = s.quakersLeft; add('sweet', -0.15 * q, '혼자 하얀 콩 ' + q + '알이 섞임 → 땅콩 껍질 맛', 'quaker'); add('body', -0.15 * q, '하얀 콩이 섞여 맛이 얇아짐', 'quaker'); }
+    if (s.quakersLeft > 0) { var q = s.quakersLeft; add('sweet', -0.15 * q, '혼자 하얀 콩 ' + q + '알이 섞임 → 땅콩 껍질 맛', 'quaker'); add('body', -0.1 * q, '하얀 콩이 섞여 맛이 얇아짐', 'quaker'); }
     if (s.smoke > 5) add('bitter', r1((s.smoke - 5) * 0.3), '연기 ' + Math.round(s.smoke) + '/10 → 스모키한 쓴맛', 'smoke');
     if (s.burnt) add('bitter', 1.5, '너무 오래 볶음 → 탄 맛', 'dark');
     // 식히기
@@ -278,9 +278,14 @@ var Core = (function () {
     { id: 'big', riddle: '큰 콩은 속이 늦게 따라온다.', found: '큰 콩은 겉이 익어도 속이 덜 익어요 → 크랙 뒤를 조금 더 길게.', hit: function (s, r) { return r.path.some(function (p) { return p.rule === 'big'; }); } },
     { id: 'mixed', riddle: '섞인 콩은 같이 익지 않는다.', found: '크기가 들쭉날쭉하면 덜 익은 콩과 탄 콩이 같이 나와요 → 목표 색의 한가운데에서 빼기.', hit: function (s, r) { return r.path.some(function (p) { return p.rule === 'mixed'; }); } },
     { id: 'sugar', riddle: '단내 나는 콩은 첫 불에 잘 그을린다.', found: '단내 나는 콩(내추럴)은 겉이 잘 타요 → 노래지기 전엔 불 3 이하.', hit: function (s, r) { return s.sugar >= 1.5; } },
-    { id: 'quaker', riddle: '혼자 하얀 콩은 땅콩 맛을 낸다.', found: '볶은 뒤 혼자 하얀 콩은 덜 여문 콩이에요 → 식힘판에서 골라내기.', hit: function (s, r) { return s.quakersPicked > 0; } }
+    { id: 'quaker', riddle: '혼자 하얀 콩은 땅콩 맛을 낸다.', found: '볶은 뒤 혼자 하얀 콩은 덜 여문 콩이에요 → 식힘판에서 골라내기.', hit: function (s, r) { return s.quakersPicked > 0 && s.goodPicked <= 2; } }
   ];
-  function discover(s, res, known) { return LAWS.filter(function (L) { return known.indexOf(L.id) < 0 && L.hit(s, res); }).map(function (L) { return L.id; }); }
+  function discover(s, res, known) {
+    var w = function (id) { return res.path.filter(function (p) { return p.rule === id; }).reduce(function (a, p) { return a + Math.abs(p.v); }, 0.05); };
+    var hits = LAWS.filter(function (L) { return known.indexOf(L.id) < 0 && L.hit(s, res); }).map(function (L) { return L.id; });
+    hits.sort(function (a, b) { return w(b) - w(a); });
+    return hits.slice(0, 1); // 한 판에 하나만: 플레이어가 하나씩 찾게 (UX 검토 12-08)
+  }
 
   return { lagOf: lagOf, spreadOf: spreadOf, LAWS: LAWS, discover: discover, bandName: bandName, advice: advice, senses: senses, taste: taste, BEANS: BEANS, DAYS: DAYS, GEAR: GEAR, R: R, bean: bean, newRoast: newRoast, step: step, canDrop: canDrop, drop: drop, cup: cup, judge: judge, phaseOf: phaseOf, fmt: fmt, beanColor: beanColor, moistureOf: moistureOf };
 })();

@@ -12,6 +12,7 @@ function run(bean, day, gear, pol) {
     C.step(s, pol.h[ph], pol.a[ph]);
     if (s.fcAt !== null && s.t - s.fcAt >= pol.k * 30 && !s.done) C.drop(s);
   }
+  if (process.env.LEFT) s.quakersLeft = C.bean(bean).look.quakers || 0; // LEFT=1: 식힘판에서 하얀 콩을 하나도 안 골라냈다고 보고 잰다
   const c = C.cup(s);
   return { s, j: C.judge(day, c.cup) };
 }

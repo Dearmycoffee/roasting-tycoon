@@ -84,11 +84,18 @@ details summary{cursor:pointer;padding:6px 0}
 .chip.trait{background:#efe2c4;color:var(--roast);font-weight:700}
 .book li{margin:6px 0} .book .unk{color:var(--muted)} .book .found b{color:var(--good)}
 .path li.unk{color:var(--muted);font-style:italic}
-.tray{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;padding:16px;border-radius:50%/18%;background:radial-gradient(#cdb48a,#a88a5e);margin:12px 0}
-.tray .tb{aspect-ratio:3/2;border-radius:50%;border:1px solid rgba(0,0,0,.35);padding:0;min-height:22px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}
-.tray .tb.out{opacity:.18;outline:2px dashed var(--accent);outline-offset:2px}
-.cut{display:inline-block;width:26px;height:16px;border-radius:50%;vertical-align:-3px;margin-right:6px;border:1px solid rgba(0,0,0,.35);position:relative;overflow:hidden}
-.cut i{position:absolute;left:30%;right:30%;top:22%;bottom:22%;border-radius:50%}
+.tray{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;padding:14px 10px;border-radius:18px;margin:12px 0;border:3px solid #3a332d;
+  background:radial-gradient(circle,#2b2824 1.5px,transparent 2px) 0 0/9px 9px,linear-gradient(#77706a,#4f4a44)}
+.tray .tb{position:relative;min-height:40px;background:none;border:0;padding:0;border-radius:8px}
+.tray .tb::before{content:"";position:absolute;inset:16% 6%;border-radius:50%;background:var(--c);transform:rotate(var(--r)) scale(var(--s));
+  box-shadow:inset 2px 2px 0 rgba(255,235,200,.18),inset 0 -2px 0 rgba(0,0,0,.25),0 1px 0 rgba(0,0,0,.4)}
+.tray .tb::after{content:"";position:absolute;left:22%;right:22%;top:50%;height:2px;background:rgba(30,15,5,.55);transform:rotate(calc(var(--r) - 8deg)) scale(var(--s))}
+.tray .tb.q::before{box-shadow:0 1px 0 rgba(0,0,0,.4);filter:saturate(.7)}
+.tray .tb.out::before,.tray .tb.out::after{opacity:.15}
+.tray .tb.out{outline:2px dashed #f3e6cc;outline-offset:-2px}
+.tray .tb:focus-visible{outline:3px solid var(--warm)}
+.cut{display:inline-block;width:34px;height:22px;border-radius:50%;vertical-align:-5px;margin-right:6px;border:2px solid #f3e6cc;box-shadow:0 0 0 1px #1d140e;position:relative;overflow:hidden}
+.cut i{position:absolute;left:16%;right:16%;top:18%;bottom:18%;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.4)}
 .found-new{border-color:var(--good);background:#f2f6e8} .found-new li{margin:6px 0}
 .rule{font-size:14px;color:var(--accent);margin-top:2px}
 .read{background:#fbefd8;border-radius:10px;padding:8px 12px;margin:8px 0} .read ul{margin:4px 0;padding-left:18px}

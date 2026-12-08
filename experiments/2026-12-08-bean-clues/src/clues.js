@@ -6,6 +6,7 @@ const C = require('./core.js');
 function run(bean, day, pol) {
   const s = C.newRoast(bean, day, []);
   while (!s.done) { const ph = C.phaseOf(s); const h = ph === 'dry' && s.bt < 125 && pol.h.early ? pol.h.early : pol.h[ph]; C.step(s, h, pol.a[ph]); if (s.fcAt !== null && s.t - s.fcAt >= pol.k * 30 && !s.done) C.drop(s); }
+  if (process.env.LEFT) s.quakersLeft = C.bean(bean).look.quakers || 0; // LEFT=1: 식힘판에서 하얀 콩을 하나도 안 골라냈다고 보고 잰다
   const r = C.cup(s); return { s, r, j: C.judge(day, r.cup) };
 }
 // 단서마다 "따랐다"의 뜻 (docs/plans/2026-12-08-green-bean-lot.md 2장)

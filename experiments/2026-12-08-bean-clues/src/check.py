@@ -62,9 +62,10 @@ def run(width):
             page.clock.run_for(12000)
             shot(f"roast{day}")
             page.click("#dropBtn")
-            shot(f"tray{day}")
-            page.click("[data-act=pick] >> nth=0")
-            page.click("[data-act=traydone]")
+            if page.locator("[data-act=traydone]").count():  # 하얀 콩이 있는 생두만 식힘판이 나온다
+                shot(f"tray{day}")
+                page.click("[data-act=pick].q >> nth=0")
+                page.click("[data-act=traydone]")
             shot(f"result{day}")
             page.click("[data-act=next]")
             if day < 2:

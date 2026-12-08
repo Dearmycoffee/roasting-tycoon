@@ -84,11 +84,18 @@ details summary{cursor:pointer;padding:6px 0}
 .chip.trait{background:#efe2c4;color:var(--roast);font-weight:700}
 .book li{margin:6px 0} .book .unk{color:var(--muted)} .book .found b{color:var(--good)}
 .path li.unk{color:var(--muted);font-style:italic}
-.tray{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;padding:16px;border-radius:50%/18%;background:radial-gradient(#cdb48a,#a88a5e);margin:12px 0}
-.tray .tb{aspect-ratio:3/2;border-radius:50%;border:1px solid rgba(0,0,0,.35);padding:0;min-height:22px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}
-.tray .tb.out{opacity:.18;outline:2px dashed var(--accent);outline-offset:2px}
-.cut{display:inline-block;width:26px;height:16px;border-radius:50%;vertical-align:-3px;margin-right:6px;border:1px solid rgba(0,0,0,.35);position:relative;overflow:hidden}
-.cut i{position:absolute;left:30%;right:30%;top:22%;bottom:22%;border-radius:50%}
+.tray{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;padding:14px 10px;border-radius:18px;margin:12px 0;border:3px solid #3a332d;
+  background:radial-gradient(circle,#2b2824 1.5px,transparent 2px) 0 0/9px 9px,linear-gradient(#77706a,#4f4a44)}
+.tray .tb{position:relative;min-height:40px;background:none;border:0;padding:0;border-radius:8px}
+.tray .tb::before{content:"";position:absolute;inset:16% 6%;border-radius:50%;background:var(--c);transform:rotate(var(--r)) scale(var(--s));
+  box-shadow:inset 2px 2px 0 rgba(255,235,200,.18),inset 0 -2px 0 rgba(0,0,0,.25),0 1px 0 rgba(0,0,0,.4)}
+.tray .tb::after{content:"";position:absolute;left:22%;right:22%;top:50%;height:2px;background:rgba(30,15,5,.55);transform:rotate(calc(var(--r) - 8deg)) scale(var(--s))}
+.tray .tb.q::before{box-shadow:0 1px 0 rgba(0,0,0,.4);filter:saturate(.7)}
+.tray .tb.out::before,.tray .tb.out::after{opacity:.15}
+.tray .tb.out{outline:2px dashed #f3e6cc;outline-offset:-2px}
+.tray .tb:focus-visible{outline:3px solid var(--warm)}
+.cut{display:inline-block;width:34px;height:22px;border-radius:50%;vertical-align:-5px;margin-right:6px;border:2px solid #f3e6cc;box-shadow:0 0 0 1px #1d140e;position:relative;overflow:hidden}
+.cut i{position:absolute;left:16%;right:16%;top:18%;bottom:18%;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.4)}
 .found-new{border-color:var(--good);background:#f2f6e8} .found-new li{margin:6px 0}
 .rule{font-size:14px;color:var(--accent);margin-top:2px}
 .read{background:#fbefd8;border-radius:10px;padding:8px 12px;margin:8px 0} .read ul{margin:4px 0;padding-left:18px}
@@ -278,7 +285,7 @@ var Core = (function () {
     if (s.sugar >= 1.5) { add('bitter', 0.5, '단내 나는 콩 + 초반 불 4 이상 → 가장자리가 그을려 재·떫은맛', 'sugar'); add('sweet', -0.4, '가장자리가 그을려 단맛이 눌림', 'sugar'); }
     // 겉과 속
     var inner = Math.round(s.it), ib = bandName(s.it), ob = bandName(s.bt);
-    if (dev >= 45 && s.it < IN_OK) { add('sweet', -0.8, '겉은 ' + ob + '인데 속은 아직 ' + ib + ' → 속이 덜 익어 풀맛', big(b) ? 'big' : 'devshort'); add('acid', 0.3, '속이 덜 익어 신맛이 날카로움', big(b) ? 'big' : 'devshort'); }
+    if (big(b) && dev >= 45 && s.it < IN_OK) { add('sweet', -0.8, '겉은 ' + ob + '인데 속은 아직 ' + ib + ' → 속이 덜 익어 풀맛', 'big'); add('acid', 0.3, '속이 덜 익어 신맛이 날카로움', 'big'); }
     // 크기가 섞인 콩
     var sp = spreadOf(b);
     if (sp >= 4) {
@@ -286,7 +293,7 @@ var Core = (function () {
       if (s.bt + sp > MIX_HI) add('bitter', 0.5, '크기가 들쭉날쭉 → 작은 콩 몇 알이 먼저 탐', 'mixed');
     }
     // 식힘판에 남은 하얀 콩 (퀘이커)
-    if (s.quakersLeft > 0) { var q = s.quakersLeft; add('sweet', -0.15 * q, '혼자 하얀 콩 ' + q + '알이 섞임 → 땅콩 껍질 맛', 'quaker'); add('body', -0.15 * q, '하얀 콩이 섞여 맛이 얇아짐', 'quaker'); }
+    if (s.quakersLeft > 0) { var q = s.quakersLeft; add('sweet', -0.15 * q, '혼자 하얀 콩 ' + q + '알이 섞임 → 땅콩 껍질 맛', 'quaker'); add('body', -0.1 * q, '하얀 콩이 섞여 맛이 얇아짐', 'quaker'); }
     if (s.smoke > 5) add('bitter', r1((s.smoke - 5) * 0.3), '연기 ' + Math.round(s.smoke) + '/10 → 스모키한 쓴맛', 'smoke');
     if (s.burnt) add('bitter', 1.5, '너무 오래 볶음 → 탄 맛', 'dark');
     // 식히기
@@ -389,9 +396,14 @@ var Core = (function () {
     { id: 'big', riddle: '큰 콩은 속이 늦게 따라온다.', found: '큰 콩은 겉이 익어도 속이 덜 익어요 → 크랙 뒤를 조금 더 길게.', hit: function (s, r) { return r.path.some(function (p) { return p.rule === 'big'; }); } },
     { id: 'mixed', riddle: '섞인 콩은 같이 익지 않는다.', found: '크기가 들쭉날쭉하면 덜 익은 콩과 탄 콩이 같이 나와요 → 목표 색의 한가운데에서 빼기.', hit: function (s, r) { return r.path.some(function (p) { return p.rule === 'mixed'; }); } },
     { id: 'sugar', riddle: '단내 나는 콩은 첫 불에 잘 그을린다.', found: '단내 나는 콩(내추럴)은 겉이 잘 타요 → 노래지기 전엔 불 3 이하.', hit: function (s, r) { return s.sugar >= 1.5; } },
-    { id: 'quaker', riddle: '혼자 하얀 콩은 땅콩 맛을 낸다.', found: '볶은 뒤 혼자 하얀 콩은 덜 여문 콩이에요 → 식힘판에서 골라내기.', hit: function (s, r) { return s.quakersPicked > 0; } }
+    { id: 'quaker', riddle: '혼자 하얀 콩은 땅콩 맛을 낸다.', found: '볶은 뒤 혼자 하얀 콩은 덜 여문 콩이에요 → 식힘판에서 골라내기.', hit: function (s, r) { return s.quakersPicked > 0 && s.goodPicked <= 2; } }
   ];
-  function discover(s, res, known) { return LAWS.filter(function (L) { return known.indexOf(L.id) < 0 && L.hit(s, res); }).map(function (L) { return L.id; }); }
+  function discover(s, res, known) {
+    var w = function (id) { return res.path.filter(function (p) { return p.rule === id; }).reduce(function (a, p) { return a + Math.abs(p.v); }, 0.05); };
+    var hits = LAWS.filter(function (L) { return known.indexOf(L.id) < 0 && L.hit(s, res); }).map(function (L) { return L.id; });
+    hits.sort(function (a, b) { return w(b) - w(a); });
+    return hits.slice(0, 1); // 한 판에 하나만: 플레이어가 하나씩 찾게 (UX 검토 12-08)
+  }
 
   return { lagOf: lagOf, spreadOf: spreadOf, LAWS: LAWS, discover: discover, bandName: bandName, advice: advice, senses: senses, taste: taste, BEANS: BEANS, DAYS: DAYS, GEAR: GEAR, R: R, bean: bean, newRoast: newRoast, step: step, canDrop: canDrop, drop: drop, cup: cup, judge: judge, phaseOf: phaseOf, fmt: fmt, beanColor: beanColor, moistureOf: moistureOf };
 })();
@@ -513,7 +525,7 @@ var Scene = (function () {
     '수분': '생두가 머금은 물. 보통 10~12%. 비 오는 날 창고에서 물을 먹으면 건조가 길어져요.',
     '밀도': '생두가 얼마나 단단한지. 높은 곳에서 자란 단단한 생두는 열을 천천히 받아요.',
     '배치가 지나온 길': '이 원두가 창고에서 컵까지 오면서 무엇 때문에 어떤 맛이 바뀌었는지 이은 줄이에요.',
-    '반 갈라 보기': '샘플 스푼으로 꺼낸 콩 한 알을 반으로 갈라 겉색과 속색을 비교하는 것. 속은 늘 겉보다 늦게 익어요.',
+    '반 갈라 보기': '샘플 스푼으로 꺼낸 콩 한 알을 반으로 갈라 겉색과 속색을 비교하는 것. 작은 그림의 바깥 테가 겉, 가운데가 속이에요. 속은 늘 겉보다 늦게 익어요.',
     '식힘판': '배출한 원두를 쏟아 식히는 둥근 판. 여기서 이상한 콩을 손으로 골라낼 수 있어요.'
   };
   function tm(w) { return '<button type="button" class="term" data-act="term" data-id="' + w + '">' + w + '</button>'; }
@@ -628,7 +640,8 @@ var Scene = (function () {
   function hintFor(s) {
     var ph = C.phaseOf(s);
     if (S.day === 0 && !S.trials && ph === 'dry' && !S.results.length) return '「불 붙이기」를 누르면 시간이 흘러요. 화력과 바람은 언제든 바꿀 수 있고, 1차 크랙(탁!)이 나면 배출할 수 있어요.';
-    var pool = { dry: ['sugar', 'hard', 'soft', 'wet', 'hot'], maillard: ['big', 'sweetband'], dev: ['devshort', 'big', 'mixed', 'sweetband', 'light', 'dark', 'smoke'] }[ph].filter(function (id) { return S.known.indexOf(id) < 0; });
+    var bb = C.bean(s.beanId), fits = { sugar: bb.look.kind === 'natural', big: bb.look.size >= 0.95, mixed: C.spreadOf(bb) >= 4 };
+    var pool = { dry: ['hard', 'soft', 'wet', 'hot', 'sugar'], maillard: ['big', 'sweetband'], dev: ['devshort', 'big', 'mixed', 'sweetband', 'light', 'dark', 'smoke'] }[ph].filter(function (id) { return S.known.indexOf(id) < 0 && fits[id] !== false; });
     if (!pool.length) return '이 단계에서 아는 건 다 알아냈어요.';
     return '스승님 메모 한 줄: <i>"' + law(pool[0]).riddle + '"</i>';
   }
@@ -683,7 +696,8 @@ var Scene = (function () {
     $('sC').innerHTML = '<span class="swatch" style="background:' + C.beanColor(s.bt) + '"></span>' + se.color;
     $('sN').textContent = se.smell; $('sS').textContent = se.sound; $('sK').textContent = se.smoke;
     $('phase').innerHTML = '<div style="flex:9;background:#7f9a5a" class="' + (ph === 'dry' ? 'on' : '') + '">건조</div><div style="flex:10;background:#b07a3c" class="' + (ph === 'maillard' ? 'on' : '') + '">마이야르</div><div style="flex:4;background:#6a3a20" class="' + (ph === 'dev' ? 'on' : '') + '">디벨롭</div>';
-    $('log').innerHTML = s.log.slice(-2).map(function (l) { return '<div class="' + l.k + '">' + C.fmt(l.t) + ' · ' + (l.cut ? '<span class="cut" aria-hidden="true" style="background:' + l.cut[0] + '"><i style="background:' + l.cut[1] + '"></i></span>' : '') + l.text + '</div>'; }).join('') || '<div>' + C.fmt(0) + ' · 생두를 넣었어요. 불을 붙이면 시작해요.</div>';
+    var tail = s.log.slice(-2), lastWarn = s.log.filter(function (l) { return l.k === 'warn'; }).slice(-1); if (lastWarn.length && tail.indexOf(lastWarn[0]) < 0) tail = lastWarn.concat(s.log.slice(-1));
+    $('log').innerHTML = tail.map(function (l) { return '<div class="' + l.k + '">' + C.fmt(l.t) + ' · ' + (l.cut ? '<span class="cut" aria-hidden="true" style="background:' + l.cut[0] + '"><i style="background:' + l.cut[1] + '"></i></span>' : '') + l.text + '</div>'; }).join('') || '<div>' + C.fmt(0) + ' · 생두를 넣었어요. 불을 붙이면 시작해요.</div>';
     if (lastPhase !== ph) { $('hint').innerHTML = hintFor(s); lastPhase = ph; }
     var tg = C.DAYS[S.day].target, lo = 186, hi = 226, pos = function (v) { return Math.max(0, Math.min(100, (v - lo) / (hi - lo) * 100)); };
     var grad = []; for (var v = lo; v <= hi; v += 4) grad.push(C.beanColor(v) + ' ' + pos(v) + '%');
@@ -768,10 +782,10 @@ var Scene = (function () {
     }).join('') + '</ul>';
     var react = j.n === 2 ? ['이거예요. 라떼에 넣으니까 딱 초콜릿 같아요.', '와, 밝은데 달아요. 손님들이 벌써 물어봐요.', '얼음 녹아도 맛이 버텨요. 딱 원하던 거예요.'][S.day] : j.n === 1 ? '음, 반은 맞았어요. ' + ['라떼에 넣으면 조금 아쉬워요.', '산뜻함이든 단맛이든 하나가 모자라요.', '묵직함이든 깔끔함이든 하나가 아쉬워요.'][S.day] : '오늘 건 우리 가게랑은 좀 안 맞네요. 다음엔 기대할게요.';
     return '<p class="kicker">' + d.label + ' · ' + b.name + ' · ' + C.fmt(s.t) + '에 배출</p><h2>식혀서 한 모금</h2>' +
-      '<div class="card"><ul class="taste">' + tt.words.map(function (w) { return '<li>' + w + '</li>'; }).join('') + tt.flaws.map(function (w) { return '<li class="flaw">' + w + '</li>'; }).join('') + '</ul></div>' +
+      '<div class="card"><ul class="taste">' + tt.words.map(function (w) { return '<li>' + w + '</li>'; }).join('') + tt.flaws.map(function (w) { return '<li class="flaw">✗ ' + w + '</li>'; }).join('') + '</ul></div>' +
       (S.trial ? '<div class="card"><p class="small">시험 볶기라 손님에게는 보내지 않았어요(3만 원). ' + d.cust.who + '이라면 이 맛을 어떻게 생각할지 짐작해 보세요.</p></div>' :
       '<div class="card"><p class="quote">"' + react + '"</p><p class="small">— ' + d.cust.who + '</p>' +
-      '<p class="small">대금 <b>' + won(j.pay) + '</b> − 생두 ' + won(C.R.beanCost) + ' = <b>' + won(j.pay - C.R.beanCost) + '</b> 남음</p></div>') +
+      '<p class="small">대금 <b>' + won(j.pay) + '</b> − 생두 ' + won(C.R.beanCost) + (S.short ? ' − 무게 모자람 ' + won(S.short) : '') + ' = <b>' + won(j.pay - C.R.beanCost - S.short) + '</b> 남음</p></div>') +
       (S.newFound.length ? '<div class="card found-new"><b>새로 알아냈어요!</b><ul>' + S.newFound.map(function (id) { var L = law(id); return '<li>' + L.found + '<br><span class="small muted">"' + L.riddle + '" — 이런 뜻이었어요.</span></li>'; }).join('') + '</ul></div>' : '') +
       (S.nudge ? '<div class="card nudge"><b>' + (S.nudge.plain ? '스승님 메모 뒷면에 한 줄 더 있었어요' : '문득 스승님 메모가 떠올라요') + '</b><p>' + (S.nudge.plain ? law(S.nudge.id).found : '"' + law(S.nudge.id).riddle + '"') + '</p>' + (S.nudge.plain ? '<p class="small muted">이대로 해 보고 맞으면 발견 노트에 적혀요.</p>' : '<p class="small muted">한 번 더 막히면 더 쉽게 알려 줄게요.</p>') + '</div>' : '') +
       '<div class="card note-new"><b>노트에 적었어요</b><p class="small">' + S.notes[S.notes.length - 1].text + '</p></div>' +
@@ -816,15 +830,17 @@ var Scene = (function () {
     var s = S.roast, b = C.bean(s.beanId), n = 40, q = b.look.quakers || 0, sp = C.spreadOf(b), seed = s.t + b.id.length * 31;
     var rnd = function () { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
     var qi = []; while (qi.length < q) { var k = Math.floor(rnd() * n); if (qi.indexOf(k) < 0) qi.push(k); }
-    var beans = []; for (var i = 0; i < n; i++) { var isQ = qi.indexOf(i) >= 0; beans.push({ q: isQ, out: false, col: isQ ? C.beanColor(Math.min(s.bt, 172) - 6 * rnd()) : C.beanColor(s.bt + (rnd() - 0.5) * 2 * (sp + 1.5)), sz: 0.85 + rnd() * 0.3 * (sp >= 4 ? 2 : 1) }); }
-    S.tray = { beans: beans }; S.screen = 'tray'; render();
+    var beans = []; for (var i = 0; i < n; i++) { var isQ = qi.indexOf(i) >= 0; beans.push({ q: isQ, out: false, col: isQ ? C.beanColor(Math.max(s.bt - 26, 160) - 4 * rnd()) : C.beanColor(s.bt + (rnd() - 0.5) * 2 * (sp + 1.5)), sz: 0.85 + rnd() * 0.3 * (sp >= 4 ? 2 : 1), rot: Math.round((rnd() - 0.5) * 30) }); }
+    S.tray = { beans: beans };
+    if (!q) { s.quakersLeft = 0; s.quakersPicked = 0; s.goodPicked = 0; finishRoast(); return; }
+    S.screen = 'tray'; render();
   }
   function trayScreen() {
     var s = S.roast, b = C.bean(s.beanId);
     Scene.set({ roasting: false, smoke: 0 });
     return '<p class="kicker">' + C.DAYS[S.day].label + ' · ' + b.name + ' · ' + C.fmt(s.t) + '에 배출</p><h2>' + tm('식힘판') + '에서 식히는 중</h2>' +
-      '<p>원두가 판 위에서 돌며 식어요. 눈에 걸리는 콩이 있으면 눌러서 덜어 내세요. 다시 누르면 되돌려요.</p>' +
-      '<div class="tray" role="group" aria-label="식힘판의 원두">' + S.tray.beans.map(function (x, i) { return '<button class="tb" data-act="pick" data-id="' + i + '" aria-pressed="false" aria-label="원두 ' + (i + 1) + '" style="background:' + x.col + ';transform:scale(' + x.sz.toFixed(2) + ')"></button>'; }).join('') + '</div>' +
+      '<p>원두가 판 위에서 돌며 식어요. 혼자 색이 다른 콩이 보이면 눌러서 덜어 내세요. 다시 누르면 되돌려요. 멀쩡한 콩을 많이 덜면 납품 무게가 모자라요.</p>' +
+      '<div class="tray" role="group" aria-label="식힘판의 원두">' + S.tray.beans.map(function (x, i) { return '<button class="tb' + (x.q ? ' q' : '') + '" data-act="pick" data-id="' + i + '" aria-pressed="false" aria-label="' + (x.q ? '연한 원두' : '원두') + ' ' + (i + 1) + '" style="--c:' + x.col + ';--s:' + x.sz.toFixed(2) + ';--r:' + x.rot + 'deg"></button>'; }).join('') + '</div>' +
       '<p class="small muted" id="trayN"></p>' +
       '<div class="sticky"><button class="btn" data-act="traydone">다 골랐어요, 맛보기</button></div>';
   }
@@ -836,12 +852,13 @@ var Scene = (function () {
     // 막혔을 때 조금씩 더 알려 주기: 맛을 가장 많이 깎은 '모르는 원인' 하나
     S.nudge = null;
     var conds = C.DAYS[S.day].cust.conds, bad = S.res.path.filter(function (p) {
-      if (!p.rule || p.rule === 'gear' || S.known.indexOf(p.rule) >= 0 || !p.k) return false;
+      if (!p.rule || p.rule === 'gear' || S.known.indexOf(p.rule) >= 0 || !p.k || Math.abs(p.v) < 0.3) return false;
       return conds.some(function (q) { return q.k === p.k && (q.op === '>=' ? p.v < 0 : p.v > 0); });
     }).sort(function (x, y) { return Math.abs(y.v) - Math.abs(x.v); })[0];
     if (bad && (S.trial || S.judge.n < 2)) { var c = (S.nudges[bad.rule] = (S.nudges[bad.rule] || 0) + 1); S.nudge = { id: bad.rule, plain: c >= 2 }; }
     var tt = C.taste(S.res), dv = s.fcAt === null ? '크랙 전' : '크랙 뒤 ' + (s.t - s.fcAt) + '초';
-    if (S.trial) S.cash -= 3; else { S.cash += S.judge.pay - C.R.beanCost; if (S.judge.n === 2) S.happy++; }
+    S.short = (!S.trial && s.goodPicked > 2) ? Math.ceil((s.goodPicked - 2) / 2) : 0;
+    if (S.trial) S.cash -= 3; else { S.cash += S.judge.pay - C.R.beanCost - S.short; if (S.judge.n === 2) S.happy++; }
     S.notes.push({ bean: s.beanId, text: (S.trial ? '[시험] ' : '') + C.DAYS[S.day].wName + ' · ' + C.bean(s.beanId).name + ' · ' + dv + ', ' + S.res.dropT + '℃ → ' + tt.words.slice(0, 2).join(', ') + (tt.flaws.length ? ', ' + tt.flaws[0] : '') + (S.trial ? '' : ' (' + (S.judge.n === 2 ? '단골이 기뻐함' : S.judge.n === 1 ? '반쯤' : '빗나감') + ')') });
     saveNotes();
     if (!S.trial) S.results.push({ day: C.DAYS[S.day].label, cust: C.DAYS[S.day].cust.name, n: S.judge.n, bean: C.bean(s.beanId).name, drop: S.res.dropT });
@@ -858,7 +875,7 @@ var Scene = (function () {
     else if (a === 'inspect') { S.look = id; S.screen = 'inspect'; render(); }
     else if (a === 'back') { S.screen = 'day'; render(); }
     else if (a === 'sense') { (S.seen[S.look] = S.seen[S.look] || {})[id] = 1; render(); }
-    else if (a === 'trier') { var s0 = S.roast, se = C.senses(s0), inC = C.bandName(s0.it); s0.log.push({ t: s0.t, k: 'info', text: '반 갈라 보니 겉은 ' + se.color + ', 속은 ' + (inC === se.color ? '겉과 같은 색' : inC) + '. ' + se.smell + '.', cut: [C.beanColor(s0.bt), C.beanColor(s0.it)] }); paintRoast(); }
+    else if (a === 'trier') { var s0 = S.roast, se = C.senses(s0), inC = C.bandName(s0.it); s0.log.push({ t: s0.t, k: 'info', text: '반 갈라 보니 겉은 ' + se.color + ', 속은 ' + (inC === se.color ? '겉과 같은 색(다 따라왔어요)' : inC + '(겉보다 덜 익었어요)') + '. ' + se.smell + '.', cut: [C.beanColor(s0.bt), C.beanColor(s0.it)] }); paintRoast(); }
     else if (a === 'trial') { S.trial = true; S.trials++; S.beanId = id; S.roast = C.newRoast(id, S.day, S.gear); S.h = 4; S.a = 1; S.screen = 'roast'; render(); }
     else if (a === 'bean') { S.trial = false; S.beanId = id; S.roast = C.newRoast(id, S.day, S.gear); S.h = 4; S.a = 1; S.screen = 'roast'; render(); }
     else if (a === 'heat' || a === 'air') { if (a === 'heat') S.h = +id; else S.a = +id; t.parentNode.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === t); }); paintRoast(); }
