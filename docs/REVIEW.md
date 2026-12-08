@@ -31,4 +31,6 @@
 
 ## 재현하는 법
 - 규칙: `node experiments/2026-12-07-one-week/src/bot2.js` (날마다 생두별 맞출 수 있는 비율)
+- 규칙대로 하면 몇 % 맞나: `node experiments/2026-12-07-one-week/src/bands.js`
+- 화면 자동 점검: `python experiments/2026-12-07-one-week/src/check.py` (Playwright 필요, 390px·1100px)
 - 화면: `index.html`을 브라우저로 열기. 1초 = 로스팅 5초.
