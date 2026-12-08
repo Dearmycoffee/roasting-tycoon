@@ -10,6 +10,7 @@
 | 지금 시험 중인 판 | `experiments/2026-12-07-one-week/` (`src/`에 나눈 코드, `index.html`은 합친 것) |
 | 본판 | `game/index.html` |
 | 작업마다 검토 노트 | `docs/reviews/<날짜>-<이름>.md` ← **여기부터 읽기** |
+| 기획안 | `docs/plans/<날짜>-<이름>.md` (Claude가 리서치로 근거를 단 것) |
 | 할 일 / 물을 것 / 기록 | `docs/tasks.md`, `docs/questions.md`, `docs/log.md` |
 | 옵시디언 폴더(사본) | `로스팅타이쿤/` — `00-한 장 요약.md`, `설계/`, `프로토타입/`, `검토/` |
 
