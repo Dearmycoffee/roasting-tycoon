@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>스승의 로스터리 · 생두 단서 시험판</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Gowun+Batang:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3e7d3; --paper:#fbf4e8; --ink:#3a2a1f; --muted:#7a6553; --line:#e0cdb0;
+  --accent:#b5562f; --accent-ink:#fff7ee; --roast:#7a4626; --good:#4f7a3a; --bad:#b3473a; --soft:#f0e2c9; --warm:#e9b872;
+  --serif:'Gowun Batang',serif; --body:'Gowun Dodum',system-ui,'Malgun Gothic',sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6}
+.wrap{max-width:720px;margin:0 auto;padding:0 12px 40px}
+.scene{position:relative;max-width:900px;margin:0 auto;background:#2b1d16}
+.scene canvas{display:block;width:100%;height:auto;image-rendering:pixelated;image-rendering:crisp-edges}
+.bar{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:10px 2px;border-bottom:1px dashed var(--line);font-size:15px}
+.bar b{font-family:var(--serif)} .bar .sp{flex:1}
+.pill{background:var(--soft);border-radius:999px;padding:1px 10px;font-size:14px}
+h1,h2{font-family:var(--serif);line-height:1.3;margin:18px 0 8px} h1{font-size:26px} h2{font-size:21px}
+.kicker{color:var(--accent);font-size:14px;margin:16px 0 0;letter-spacing:.04em}
+p{margin:6px 0}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0;box-shadow:0 2px 0 var(--line)}
+.muted{color:var(--muted)} .small{font-size:14px}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{display:inline-block;background:var(--accent);color:var(--accent-ink);border:0;border-radius:12px;padding:11px 18px;font-size:17px;font-family:var(--serif);box-shadow:0 3px 0 #7d3a1f}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #7d3a1f}
+.btn:disabled{background:#cdbba3;box-shadow:none;cursor:not-allowed;color:#f7efe3}
+.btn.ghost{background:transparent;color:var(--accent);box-shadow:none;border:1.5px solid var(--accent)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.choice{display:block;width:100%;text-align:left;background:var(--paper);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}
+.choice:hover{border-color:var(--accent)} .choice b{font-family:var(--serif);font-size:18px}
+.chip{display:inline-block;border-radius:8px;padding:0 8px;margin:2px 4px 2px 0;background:var(--soft);font-size:14px}
+.chip.ok{background:#dfe8cf;color:#2f4d1f} .chip.no{background:#f3d6cf;color:#7a2a20}
+.bars{display:grid;grid-template-columns:3.2em 1fr 2.6em;gap:4px 8px;align-items:center;font-size:14px;margin:6px 0}
+.track{position:relative;height:12px;background:var(--soft);border-radius:6px;overflow:visible}
+.fill{height:100%;border-radius:6px;background:var(--roast)}
+.mark{position:absolute;top:-4px;width:2px;height:20px;background:var(--accent)}
+.term{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline dotted var(--accent);text-underline-offset:3px;cursor:help}
+#tip{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(560px,calc(100% - 24px));background:var(--paper);border:1.5px solid var(--accent);border-radius:12px;padding:12px 36px 12px 16px;box-shadow:0 8px 24px rgba(60,30,10,.2);z-index:9;display:none}
+#tip.on{display:block} #tip b{font-family:var(--serif)} #tip .x{position:absolute;top:4px;right:8px;border:0;background:none;font-size:20px;color:var(--muted)}
+/* 로스팅 판 */
+.gauges{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.g{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.g .l{font-size:13px;color:var(--muted)} .g .v{font-family:var(--serif);font-size:22px;line-height:1.2}
+.g .s{font-size:12px;color:var(--muted)}
+.phase{display:flex;height:22px;border-radius:8px;overflow:hidden;font-size:12px;margin:8px 0}
+.phase div{display:flex;align-items:center;justify-content:center;color:#fff7ee;opacity:.45}
+.phase div.on{opacity:1;font-weight:700}
+.graph{width:100%;height:auto;background:var(--paper);border:1px solid var(--line);border-radius:12px;display:block}
+.knobs{display:grid;grid-template-columns:4.5em 1fr;gap:8px 10px;align-items:center;margin:12px 0}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{min-width:44px;padding:8px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper)}
+.seg button[aria-pressed=true]{background:var(--roast);border-color:var(--roast);color:#fff7ee}
+.log{background:#3a2a1f;color:#f6e7cf;border-radius:12px;padding:10px 12px;font-size:14px;min-height:3.2em;margin:10px 0}
+.log .crack{color:#ffd27a;font-weight:700} .log .warn{color:#ffb4a2}
+.swatch{display:inline-block;width:22px;height:14px;border-radius:7px;vertical-align:-2px;margin-right:6px;border:1px solid rgba(0,0,0,.2)}
+.hint{border-left:4px solid var(--warm);background:#fbefd8;padding:8px 12px;border-radius:0 10px 10px 0;margin:10px 0;font-size:15px}
+.sticky{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 30%);padding:16px 0 10px;display:flex;gap:10px;flex-wrap:wrap}
+/* 배치가 지나온 길 */
+.path{list-style:none;padding:0;margin:8px 0}
+.path li{position:relative;padding:6px 0 6px 26px;font-size:15px;border-left:2px solid var(--line);margin-left:8px}
+.path li:before{content:'';position:absolute;left:-7px;top:12px;width:12px;height:12px;border-radius:50%;background:var(--paper);border:2px solid var(--roast)}
+.path .st{font-size:12px;color:var(--accent);display:block;letter-spacing:.04em}
+.path .d{font-family:var(--serif);font-weight:700;margin-left:6px}
+.path .d.up{color:var(--good)} .path .d.dn{color:var(--bad)}
+.quote{font-family:var(--serif);font-size:18px;margin:10px 0}
+.note{background:#fffaf0;border:1px solid var(--line);border-radius:4px;padding:18px 20px;transform:rotate(-1deg);box-shadow:0 4px 12px rgba(60,30,10,.12);font-family:var(--serif)}
+.roastgrid{display:grid;grid-template-columns:130px 1fr;gap:12px;align-items:center;margin:10px 0}
+#drum{width:130px;height:130px;image-rendering:pixelated;border-radius:16px}
+.senses div{padding:3px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.senses .lab{display:inline-block;width:3em;color:var(--muted);font-size:13px}
+.beanpic{display:block;width:100%;max-width:480px;height:auto;image-rendering:pixelated;border-radius:12px;margin:8px 0}
+.beanpic.sm{width:96px;flex:none;margin:0}
+.sense{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line)}
+.btn.small{font-size:14px;padding:6px 12px;flex:none}
+.taste{margin:0;padding-left:20px;font-family:var(--serif);font-size:18px} .taste .flaw{color:var(--bad)}
+details summary{cursor:pointer;padding:6px 0}
+.dummy{}
+.nudge{border-color:var(--warm);background:#fbefd8}
+.chip.trait{background:#efe2c4;color:var(--roast);font-weight:700}
+.book li{margin:6px 0} .book .unk{color:var(--muted)} .book .found b{color:var(--good)}
+.path li.unk{color:var(--muted);font-style:italic}
+.tray{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;padding:14px 10px;border-radius:18px;margin:12px 0;border:3px solid #3a332d;
+  background:radial-gradient(circle,#2b2824 1.5px,transparent 2px) 0 0/9px 9px,linear-gradient(#77706a,#4f4a44)}
+.tray .tb{position:relative;min-height:40px;background:none;border:0;padding:0;border-radius:8px}
+.tray .tb::before{content:"";position:absolute;inset:16% 6%;border-radius:50%;background:var(--c);transform:rotate(var(--r)) scale(var(--s));
+  box-shadow:inset 2px 2px 0 rgba(255,235,200,.18),inset 0 -2px 0 rgba(0,0,0,.25),0 1px 0 rgba(0,0,0,.4)}
+.tray .tb::after{content:"";position:absolute;left:22%;right:22%;top:50%;height:2px;background:rgba(30,15,5,.55);transform:rotate(calc(var(--r) - 8deg)) scale(var(--s))}
+.tray .tb.q::before{box-shadow:0 1px 0 rgba(0,0,0,.4);filter:saturate(.7)}
+.tray .tb.out::before,.tray .tb.out::after{opacity:.15}
+.tray .tb.out{outline:2px dashed #f3e6cc;outline-offset:-2px}
+.tray .tb:focus-visible{outline:3px solid var(--warm)}
+.cut{display:inline-block;width:34px;height:22px;border-radius:50%;vertical-align:-5px;margin-right:6px;border:2px solid #f3e6cc;box-shadow:0 0 0 1px #1d140e;position:relative;overflow:hidden}
+.cut i{position:absolute;left:16%;right:16%;top:18%;bottom:18%;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.4)}
+.found-new{border-color:var(--good);background:#f2f6e8} .found-new li{margin:6px 0}
+.rule{font-size:14px;color:var(--accent);margin-top:2px}
+.read{background:#fbefd8;border-radius:10px;padding:8px 12px;margin:8px 0} .read ul{margin:4px 0;padding-left:18px}
+.target{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0}
+.strip{position:relative;height:26px;margin:8px 0}
+.bandbar{position:absolute;inset:6px 0;border-radius:7px}
+.zone{position:absolute;top:0;bottom:0;border:3px solid var(--good);border-radius:9px;background:rgba(79,122,58,.12)}
+.now{position:absolute;top:-4px;width:4px;height:34px;background:#fff;border:2px solid var(--ink);border-radius:3px;transform:translateX(-50%)}
+@media (max-width:520px){.roastgrid{grid-template-columns:100px 1fr} #drum{width:100px;height:100px} .gauges{grid-template-columns:repeat(2,1fr)} h1{font-size:23px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="scene"><canvas id="shop" width="200" height="112" aria-label="스승님이 남긴 작은 로스터리 그림"></canvas></div>
+<div class="wrap">
+<div class="bar" id="bar"></div>
+<main id="app"></main>
+</div>
+<div id="tip" role="status"></div>
+<script>
+// ===== Core: 한 주 손맛 시연판의 규칙 (브라우저와 Node 둘 다에서 돈다) =====
+var Core = (function () {
+  'use strict';
+
+  // 생두 (가상 농장 + 가공). moist = 수분 %, dense = 밀도(0 낮음, 1 높음)
+  var BEANS = [
+    { id: 'cumbre', name: '라 쿰브레 워시드', from: '콜롬비아', moist: 11.0, dense: 1, acid: 6.5, sweet: 6.0, body: 5.0, bitter: 2.0, note: '붉은 사과, 캐러멜',
+      look: { col: [96, 138, 118], size: 1.0, even: 0.9, defects: 1, kind: 'washed', quakers: 1 }, tags: { eye: ['큰 콩', '고름'], hand: ['단단함'], nose: ['사과·캐러멜'] }, eye: '청록빛이 도는 고른 콩. 가운데 홈이 곧게 나 있어요.', hand: '작은 돌처럼 단단하고 묵직해요.', handRule: '단단한 콩은 열을 천천히 먹어요 → 처음 불을 4~5로', noseRule: '사과·캐러멜 → 볶으면 단맛이 잘 나요', nose: '풋사과 껍질, 마른 풀.', dev: '붉은 사과, 캐러멜' },
+    { id: 'sol', name: '솔 나센치 내추럴', from: '브라질', moist: 10.4, dense: 0, acid: 4.0, sweet: 6.8, body: 6.5, bitter: 2.4, note: '땅콩, 밀크초콜릿',
+      look: { col: [150, 146, 92], size: 0.85, even: 0.55, defects: 3, kind: 'natural', quakers: 4 }, tags: { eye: ['작은 콩', '들쭉날쭉'], hand: ['무름'], nose: ['땅콩·초콜릿', '단내'] }, eye: '누르스름한 콩, 크기가 들쭉날쭉. 깨진 콩이 몇 개 보여요.', hand: '가볍고 손톱으로 누르면 들어갈 듯 물러요.', handRule: '무른 콩은 겉이 잘 타요 → 처음 2분은 불을 4 이하로', noseRule: '땅콩·초콜릿 → 바디가 묵직하고 단 쪽이에요', nose: '건초, 땅콩 껍질, 말린 과일.', dev: '땅콩, 밀크초콜릿' },
+    { id: 'haru', name: '하루 워시드', from: '에티오피아', moist: 10.8, dense: 1, acid: 8.0, sweet: 6.0, body: 4.0, bitter: 1.5, note: '자스민, 레몬',
+      look: { col: [124, 158, 116], size: 0.72, even: 0.85, defects: 0, kind: 'washed', long: 1, quakers: 0 }, tags: { eye: ['작은 콩', '고름'], hand: ['단단함'], nose: ['꽃·레몬'] }, eye: '작고 길쭉한 연둣빛 콩. 고르고 깨끗해요.', hand: '작은데 단단하고 매끈해요.', handRule: '단단한 콩은 열을 천천히 먹어요 → 처음 불을 4~5로', noseRule: '꽃·레몬 → 밝은 산미가 강한 콩이에요', nose: '마른 꽃잎, 레몬 껍질.', dev: '자스민, 레몬, 꿀' },
+    // 로트 B: 하루 워시드와 같은 농장·같은 콩. 다른 건 가공(내추럴) 하나 → 첫 불에 잘 그을림 (docs/plans/2026-12-08-green-bean-lot.md 3장)
+    { id: 'haru_n', name: '하루 내추럴', from: '에티오피아', moist: 10.8, dense: 1, acid: 8.0, sweet: 6.0, body: 4.0, bitter: 1.5, note: '자스민, 레몬',
+      look: { col: [150, 150, 104], size: 0.72, even: 0.85, defects: 0, kind: 'natural', long: 1, quakers: 0 }, tags: { eye: ['작은 콩', '고름'], hand: ['단단함'], nose: ['꽃·베리', '단내'] }, eye: '하루 워시드와 같은 농장의 콩. 작고 길쭉한데 빛이 조금 누르스름해요.', hand: '작은데 단단하고 매끈해요.', handRule: '단단한 콩은 열을 천천히 먹어요 → 처음 불을 4~5로', noseRule: '꽃·베리 → 밝은 산미가 강한 콩이에요', nose: '마른 꽃잎, 말린 베리. 꿀처럼 단내가 훅 올라와요.', dev: '자스민, 레몬, 꿀' }
+  ];
+
+  // 하루하루: 날씨와 주문
+  var DAYS = [
+    { id: 'mon', label: '월요일', weather: 'clear', wName: '맑음', wLine: '창밖이 맑아요. 습도도 보통이에요.',
+      target: { from: 203, to: 208, dmin: 45, dmax: 90, read: ['"초콜릿처럼 달게" → 밀크초콜릿색(203~208℃)에서 빼기', '"쓰면 안 돼요" → 진한 갈색까지 가지 않기', '단맛은 크랙 뒤 45~90초에 가장 좋아요'] },
+      cust: { name: '골목 끝 동네 카페', who: '미정 사장님', want: '우유랑 섞었을 때 초콜릿처럼 달았으면 해요. 쓰면 손님들이 설탕을 찾거든요.', conds: [{ k: 'sweet', op: '>=', v: 7.2 }, { k: 'bitter', op: '<=', v: 3.0 }] } },
+    { id: 'tue', label: '화요일', weather: 'rain', wName: '비', wLine: '밤새 비가 왔어요. 창고 생두가 눅눅해졌어요.', wRule: '눅눅한 생두는 물 빼는 데 30초~1분 더 걸려요 → 노랗게 될 때까지 불을 한 칸 세게',
+      target: { from: 202, to: 208, dmin: 45, dmax: 90, read: ['"레몬처럼 산뜻" → 산미가 강한 생두로, 밝게(202~208℃)', '"시기만 하면 안 돼요" → 크랙 뒤 45초는 넘기기. 너무 짧으면 풋내', '"단맛이 받쳐 줘야" → 크랙 뒤 90초 안에서'] },
+      cust: { name: '언덕 위 스페셜티 카페', who: '도윤 바리스타', want: '핸드드립으로 낼 거예요. 레몬처럼 산뜻했으면 좋겠는데, 시기만 하면 안 돼요. 단맛이 받쳐 줘야 해요.', conds: [{ k: 'acid', op: '>=', v: 7.6 }, { k: 'sweet', op: '>=', v: 7.3 }] } },
+    { id: 'wed', label: '수요일', weather: 'hot', wName: '더움', wLine: '아침부터 더워요. 로스팅실이 금방 달아올라요.', wRule: '더우면 온도가 빨리 올라요 → 평소보다 불을 한 칸 약하게',
+      target: { from: 206, to: 211, dmin: 120, dmax: 240, read: ['"묵직하게" → 바디가 강한 생두로, 크랙 뒤 2분 넘게 끌기', '"탄 맛은 질색" → 진한 갈색(206~211℃)에서 멈추기, 연기는 바람으로 빼기'] },
+      cust: { name: '역 앞 콜드브루 가게', who: '하나 사장님', want: '얼음이 녹아도 묵직하게 남는 맛이요. 대신 탄 맛은 질색이에요.', conds: [{ k: 'body', op: '>=', v: 7.4 }, { k: 'bitter', op: '<=', v: 4.2 }] } }
+  ];
+
+  // 장비: 각각 "어느 단계에서 배치의 무엇을 바꾸나" 한 줄 (docs/design-principle.md)
+  var GEAR = [
+    { id: 'dehum', name: '창고 제습기', stage: '보관', line: '비 오는 날 생두가 물을 덜 먹어요 (수분 증가 1.2%p → 0.3%p).', art: 'dehum' },
+    { id: 'cyclone', name: '새 사이클론', stage: '로스팅', line: '연기가 잘 빠지고, 바람을 열어도 덜 식어요.', art: 'cyclone' },
+    { id: 'tray', name: '큰 쿨링 트레이', stage: '식히기', line: '배출 뒤 빨리 식어서 쓴맛 −0.4, 산미 +0.3.', art: 'tray' }
+  ];
+
+  var IN_OK = 197, MIX_LO = 195, MIX_HI = 216; // 속 온도 기준, 섞인 콩의 덜 익음·탐 기준 (bands.js로 잼)
+  var R = { dt: 5, startBT: 92, startRoR: 14, yellow: 150, fc: 196, maxT: 1020, burn: 232, pay: 60, beanCost: 10, rent: 150, startCash: 30 };
+
+  function bean(id) { for (var i = 0; i < BEANS.length; i++) if (BEANS[i].id === id) return BEANS[i]; return null; }
+  function has(gear, id) { return gear.indexOf(id) >= 0; }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function r1(v) { return Math.round(v * 10) / 10; }
+
+  // 오늘 이 생두의 실제 수분 (보관 단계)
+  function moistureOf(b, day, gear) {
+    var m = b.moist, why = [];
+    if (day.weather === 'rain') {
+      var add = has(gear, 'dehum') ? 0.3 : 1.2;
+      m += add;
+      why.push({ cause: '비', via: has(gear, 'dehum') ? '창고 제습기' : null, text: '생두 수분 +' + add + '%p' });
+    }
+    return { v: r1(m), why: why };
+  }
+
+  function newRoast(beanId, dayIdx, gear) {
+    var b = bean(beanId), day = DAYS[dayIdx], mo = moistureOf(b, day, gear);
+    return {
+      beanId: beanId, dayIdx: dayIdx, gear: gear.slice(), moist: mo.v, moistWhy: mo.why,
+      t: 0, bt: R.startBT, it: R.startBT, ror: R.startRoR, smoke: 0, scorch: 0, sugar: 0, flick: 0, baked: 0, quakersLeft: 0, quakersPicked: 0, goodPicked: 0,
+      dryEnd: null, fcAt: null, done: false, burnt: false,
+      hist: [{ t: 0, bt: R.startBT, ror: R.startRoR, h: 4, a: 1 }], log: []
+    };
+  }
+
+  function phaseOf(s) {
+    if (s.fcAt !== null) return 'dev';
+    if (s.bt >= R.yellow) return 'maillard';
+    return 'dry';
+  }
+
+  // dt초(게임 시간) 진행. 실제로는 1초에 5초씩 흘러 15분 로스팅이 3분 안에 끝난다. h = 화력 1~5, a = 바람 0 닫음, 1 반, 2 열림
+  function step(s, h, a) {
+    var dt = R.dt, k = 1 - Math.pow(0.5, dt / 30);
+    if (s.done) return s;
+    var b = bean(s.beanId), day = DAYS[s.dayIdx], cyc = has(s.gear, 'cyclone');
+    var airCool = cyc ? 0.9 : 1.4;
+    var wet = s.bt < R.yellow ? Math.max(0, s.moist - 10.5) * 3.0 : 0;
+    var hot = day.weather === 'hot' ? 1.2 : 0;
+    var target = 3.2 * h + 3 + hot - a * airCool - (s.bt - 90) * 0.055 - wet - b.dense * 1.0;
+    if (s.fcAt !== null && s.t - s.fcAt < 60) target -= 2.2; // 1차 크랙 직후 잠깐 꺾임
+    var prevRoR = s.ror;
+    s.ror = s.ror + (target - s.ror) * k;
+    s.bt = s.bt + s.ror * dt / 60;
+    // 속 온도: 겉을 늦게 따라온다. 큰 콩일수록 늦다 (반감 시간 20~40초)
+    s.it = s.it + (s.bt - s.it) * (1 - Math.pow(0.5, dt / lagOf(b)));
+    s.t += dt;
+
+    // 그을림: 낮은 온도에서 센 불
+    if (h === 5 && s.bt < 125) { s.scorch += (b.dense ? 0.6 : 1) * dt / 30; if (s.scorch >= 1.5 && !s._scorchLog) { s._scorchLog = 1; s.log.push({ t: s.t, k: 'warn', text: '앗, 그을린 냄새가 나요. 초반 센 불이 생두 겉을 태웠어요.' }); } }
+    // 단내 나는 콩(내추럴): 당이 많아 불 4에서도 가장자리가 그을린다
+    if (b.look.kind === 'natural' && h >= 4 && s.bt < 125) { s.sugar += (h === 5 ? 1.5 : 1) * dt / 30; if (s.sugar >= 1.5 && !s._sugarLog) { s._sugarLog = 1; s.log.push({ t: s.t, k: 'warn', text: '콩 가장자리가 먼저 거뭇해져요. 단내가 눌은 냄새로 바뀌어요.' }); } }
+    // 연기
+    if (s.bt > 180) {
+      var vent = a === 0 ? 1.0 : a === 1 ? 0.5 : 0.15;
+      if (cyc) vent *= 0.5;
+      s.smoke = clamp(s.smoke + ((s.bt - 180) / 18 * vent - 0.35) * dt / 30, 0, 10);
+    }
+    if (s.dryEnd === null && s.bt >= R.yellow) { s.dryEnd = s.t; s.log.push({ t: s.t, k: 'info', text: '생두가 노랗게 변했어요. 풀 냄새가 빵 굽는 냄새로 바뀌어요. 건조 끝.' }); }
+    if (s.fcAt === null && s.bt >= R.fc) { s.fcAt = s.t; s.log.push({ t: s.t, k: 'crack', text: '탁… 타닥! 1차 크랙이에요. 이제부터는 숨을 세면서.' }); }
+    if (s.fcAt !== null) {
+      if (s.ror < 2.5 && !s.baked) { s.baked = 1; s.log.push({ t: s.t, k: 'warn', text: '온도가 거의 안 올라요. 이대로 끌면 맛이 납작해져요.' }); }
+      if (s.t - s.fcAt >= 60 && s.ror > prevRoR + 0.6 * dt / 30) { s.flick += dt / 30; if (s.flick >= 2 && !s._flickLog) { s._flickLog = 1; }; if (s.flick >= 2 && s._flickLog === 1) { s._flickLog = 2; s.log.push({ t: s.t, k: 'warn', text: '크랙 뒤에 온도가 다시 치솟아요. 끝맛이 텁텁해질 수 있어요.' }); } }
+    }
+    if (s.smoke > 6 && !s._smokeLog) { s._smokeLog = 1; s.log.push({ t: s.t, k: 'warn', text: '연기가 드럼 안에 고여요. 바람을 열어 주세요.' }); }
+    s.hist.push({ t: s.t, bt: s.bt, ror: s.ror, h: h, a: a });
+    if (s.bt >= R.burn || s.t >= R.maxT) { s.burnt = s.bt >= R.burn; s.done = true; s.log.push({ t: s.t, k: 'warn', text: s.burnt ? '너무 갔어요. 기름이 배어 나와요. 자동으로 뺐어요.' : '시간이 너무 길어졌어요. 자동으로 뺐어요.' }); }
+    return s;
+  }
+
+  function lagOf(b) { return 20 + Math.max(0, b.look.size - 0.7) * 65; }
+  function spreadOf(b) { return (1 - b.look.even) * 14; }
+  function big(b) { return b.look.size >= 0.95; }
+
+  function canDrop(s) { return s.fcAt !== null && !s.done; }
+  function drop(s) { s.done = true; return s; }
+
+  function fmt(t) { var sec = 60 + Math.round(t); return Math.floor(sec / 60) + ':' + ('0' + (sec % 60)).slice(-2); }
+
+  // 컵 맛과 "배치가 지나온 길"
+  function cup(s) {
+    var b = bean(s.beanId), day = DAYS[s.dayIdx], gear = s.gear;
+    var total = s.t + 60; // 투입부터 전환점까지 1분 포함
+    var dryT = (s.dryEnd || s.t) + 60;
+    var maill = (s.fcAt || s.t) - (s.dryEnd || s.t);
+    var dev = s.fcAt === null ? 0 : s.t - s.fcAt;
+    var devR = dev / total, mR = maill / total;
+    var r = clamp((s.bt - 196) / 29, 0, 1);
+    var c = { acid: b.acid, sweet: b.sweet, body: b.body, bitter: b.bitter };
+    var path = [];
+    function add(k, v, why, rule) { if (Math.abs(v) < 0.05) return; c[k] += v; path.push({ k: k, v: r1(v), why: why, rule: rule || null }); }
+
+    // 보관
+    var extra = 0;
+    if (s.moistWhy.length) { // 같은 손놀림, 젖지 않은 생두였다면 건조가 언제 끝났을까
+      var base = newRoast(s.beanId, s.dayIdx, gear); base.moist = b.moist;
+      for (var i = 1; i < s.hist.length && base.dryEnd === null; i++) step(base, s.hist[i].h, s.hist[i].a);
+      if (base.dryEnd !== null && s.dryEnd !== null) extra = s.dryEnd - base.dryEnd;
+    }
+    s.moistWhy.forEach(function (w) {
+      path.push({ k: null, v: 0, rule: 'wet', why: w.cause + (w.via ? ' (' + w.via + ')' : '') + ' → ' + w.text + ' → 건조 ' + fmt(dryT - 60) + (extra > 0 ? ' (마른 생두보다 ' + extra + '초 김)' : ' (거의 그대로)') });
+    });
+    if (b.dense) path.push({ k: null, v: 0, rule: 'hard', why: '단단한 콩 → 노랗게 되기까지 ' + fmt((s.dryEnd || s.t)) + ' 걸림' });
+    if (day.weather === 'hot') path.push({ k: null, v: 0, rule: 'hot', why: '더운 로스팅실 → 온도가 평소보다 빨리 오름' });
+
+    // 로스팅 정도
+    add('acid', 1.2 - r * 3.6, '배출 ' + Math.round(s.bt) + '℃ → ' + (r < 0.35 ? '밝게 볶음' : r < 0.7 ? '중간으로 볶음' : '진하게 볶음'), 'light');
+    add('sweet', 1.1 - Math.abs(r - 0.35) * 3, '배출 ' + Math.round(s.bt) + '℃ → 단맛 ' + (Math.abs(r - 0.35) < 0.15 ? '꼭지점 근처' : '꼭지점에서 멀어짐'), 'sweetband');
+    add('body', -0.8 + r * 3, '배출 ' + Math.round(s.bt) + '℃ → 바디', 'dark');
+    add('bitter', -0.5 + r * 4, '배출 ' + Math.round(s.bt) + '℃ → 쓴맛', 'dark');
+    // 마이야르 비율
+    var mp = Math.round(mR * 100);
+    if (mR >= 0.32 && mR <= 0.46) add('sweet', 0.6, '마이야르 ' + mp + '% → 갈변이 넉넉해 단맛이 붙음', 'sweetband');
+    else add('sweet', -0.5, (extra > 0 && mR < 0.32 ? '건조가 길어져 ' : '') + '마이야르 ' + mp + '% → ' + (mR < 0.32 ? '갈변이 짧아 단맛이 덜 붙음' : '갈변이 길어 단맛이 퍼짐'), 'sweetband');
+    if (extra > 0 && mR >= 0.32 && mR <= 0.46) path[path.length - 1].why = '건조가 길었지만 ' + path[path.length - 1].why;
+    // 디벨롭
+    var dp = Math.round(devR * 100);
+    if (dev < 45) { add('sweet', -1.0, '디벨롭 ' + dev + '초 → 덜 익어 풋내', 'devshort'); add('acid', 0.4, '디벨롭이 짧아 신맛이 날카로움', 'devshort'); }
+    else {
+      add('body', devR * 4, '디벨롭 ' + dp + '% → 바디가 붙음', 'dark');
+      if (devR > 0.22) add('acid', -(devR - 0.22) * 10, '디벨롭 ' + dp + '% → 오래 끌어 산미가 죽음', 'dark');
+    }
+    if (s.baked) add('sweet', -0.8, '크랙 뒤 온도가 멈춤 → 맛이 납작해짐', 'sweetband');
+    if (s.flick >= 2) add('bitter', 0.4, '크랙 뒤 온도가 다시 치솟음 → 끝맛 텁텁', 'smoke');
+    if (s.scorch >= 1.5) add('bitter', 0.6, (b.dense ? '초반 센 불(5)' : '무른 콩 + 초반 센 불') + ' → 겉이 그을림', 'soft');
+    if (s.sugar >= 1.5) { add('bitter', 0.5, '단내 나는 콩 + 초반 불 4 이상 → 가장자리가 그을려 재·떫은맛', 'sugar'); add('sweet', -0.4, '가장자리가 그을려 단맛이 눌림', 'sugar'); }
+    // 겉과 속
+    var inner = Math.round(s.it), ib = bandName(s.it), ob = bandName(s.bt);
+    if (big(b) && dev >= 45 && s.it < IN_OK) { add('sweet', -0.8, '겉은 ' + ob + '인데 속은 아직 ' + ib + ' → 속이 덜 익어 풀맛', 'big'); add('acid', 0.3, '속이 덜 익어 신맛이 날카로움', 'big'); }
+    // 크기가 섞인 콩
+    var sp = spreadOf(b);
+    if (sp >= 4) {
+      if (s.it - sp < MIX_LO) add('sweet', -0.5, '크기가 들쭉날쭉 → 큰 콩 몇 알이 덜 익음', 'mixed');
+      if (s.bt + sp > MIX_HI) add('bitter', 0.5, '크기가 들쭉날쭉 → 작은 콩 몇 알이 먼저 탐', 'mixed');
+    }
+    // 식힘판에 남은 하얀 콩 (퀘이커)
+    if (s.quakersLeft > 0) { var q = s.quakersLeft; add('sweet', -0.15 * q, '혼자 하얀 콩 ' + q + '알이 섞임 → 땅콩 껍질 맛', 'quaker'); add('body', -0.1 * q, '하얀 콩이 섞여 맛이 얇아짐', 'quaker'); }
+    if (s.smoke > 5) add('bitter', r1((s.smoke - 5) * 0.3), '연기 ' + Math.round(s.smoke) + '/10 → 스모키한 쓴맛', 'smoke');
+    if (s.burnt) add('bitter', 1.5, '너무 오래 볶음 → 탄 맛', 'dark');
+    // 식히기
+    if (has(gear, 'tray')) { add('bitter', -0.4, '큰 쿨링 트레이 → 빨리 식어 쓴맛이 덜 남음', 'gear'); add('acid', 0.3, '큰 쿨링 트레이 → 산미가 살아남음', 'gear'); }
+
+    Object.keys(c).forEach(function (k) { c[k] = r1(clamp(c[k], 0, 10)); });
+    return { cup: c, path: path, devR: devR, mR: mR, dev: dev, total: total, dropT: Math.round(s.bt), inner: inner, extra: extra };
+  }
+
+  function judge(dayIdx, c) {
+    var conds = DAYS[dayIdx].cust.conds, ok = conds.map(function (q) { return q.op === '>=' ? c[q.k] >= q.v : c[q.k] <= q.v; });
+    var n = ok.filter(Boolean).length;
+    var mult = n === 2 ? 1.5 : n === 1 ? 1.0 : 0.4;
+    return { ok: ok, n: n, pay: Math.round(R.pay * mult) };
+  }
+
+  // 원두 색 (온도에 따라)
+  function beanColor(bt) {
+    var stops = [[90, [128, 168, 104]], [150, [222, 196, 112]], [175, [176, 120, 60]], [196, [130, 78, 40]], [210, [96, 56, 30]], [225, [62, 36, 22]], [235, [30, 18, 12]]];
+    for (var i = 1; i < stops.length; i++) if (bt <= stops[i][0]) {
+      var a = stops[i - 1], b = stops[i], f = (bt - a[0]) / (b[0] - a[0]);
+      return 'rgb(' + a[1].map(function (v, j) { return Math.round(v + (b[1][j] - v) * f); }).join(',') + ')';
+    }
+    return 'rgb(30,18,12)';
+  }
+
+  var BANDS = [[120, '연한 초록'], [150, '연노랑'], [170, '황갈색'], [196, '시나몬색'], [202, '연한 갈색'], [208, '밀크초콜릿색'], [213, '진한 갈색'], [220, '다크초콜릿색'], [999, '까맣고 번들거려요']];
+  function bandName(bt) { for (var i = 0; i < BANDS.length; i++) if (bt < BANDS[i][0]) return BANDS[i][1]; }
+
+  // 다음엔 이렇게: 맛을 행동으로 바꿔 준다
+  function advice(s, res, dayIdx) {
+    var t = DAYS[dayIdx].target, out = [], dev = s.fcAt === null ? 0 : s.t - s.fcAt, b = bean(s.beanId), j = judge(dayIdx, res.cup);
+    if (j.n === 2) return ['이대로면 돼요. 노트에 남겨 두세요.'];
+    if (res.dropT < t.from) out.push(res.dropT + '℃에서 뺐어요. 목표 색(' + t.from + '~' + t.to + '℃)보다 이르게 → 조금 더 기다렸다 빼기');
+    else if (res.dropT > t.to) out.push(res.dropT + '℃에서 뺐어요. 목표 색(' + t.from + '~' + t.to + '℃)을 지나쳤어요 → 더 일찍 빼기');
+    if (dev < t.dmin) out.push('크랙 뒤 ' + dev + '초 만에 뺐어요 → ' + t.dmin + '초는 넘기기. 크랙 뒤엔 불을 한 칸 내려 천천히 가면 색을 지나치지 않아요');
+    else if (dev > t.dmax) out.push('크랙 뒤 ' + dev + '초나 끌었어요 → ' + t.dmax + '초 안에서 빼기');
+    res.path.forEach(function (p) {
+      if (p.rule === 'soft') out.push('초반 센 불에 겉이 탔어요 → 처음엔 불 4 이하');
+      if (/스모키/.test(p.why)) out.push('연기가 고였어요 → 크랙 뒤엔 바람을 활짝');
+      if (/갈변이 짧아/.test(p.why)) out.push('노랑에서 크랙까지가 너무 빨랐어요 → 노래진 뒤 불을 한 칸 내리기');
+      if (/갈변이 길어/.test(p.why)) out.push('노랑에서 크랙까지가 너무 길었어요 → 노래진 뒤에도 불을 유지하기');
+      if (/납작/.test(p.why)) out.push('크랙 뒤 온도가 멈췄어요 → 불을 너무 많이 내리지 않기');
+      if (/속은 아직/.test(p.why) && p.rule === 'big') out.push('큰 콩은 속이 늦게 따라와요 → 크랙 뒤를 조금 더 길게, 또는 조금 더 진하게');
+      if (/들쭉날쭉 → 큰/.test(p.why)) out.push('크기가 섞였어요 → 목표 색의 한가운데에서 빼기');
+      if (/들쭉날쭉 → 작은/.test(p.why)) out.push('크기가 섞였어요 → 너무 진하게 가지 않기');
+      if (/재·떫/.test(p.why)) out.push('단내 나는 콩은 첫 불에 잘 그을려요 → 노래지기 전엔 불 3 이하');
+      if (/하얀 콩 \d/.test(p.why)) out.push('식힘판에서 혼자 하얀 콩을 골라내기');
+    });
+    var good = { 0: ['haru', 'cumbre', 'haru_n'], 1: ['haru', 'haru_n'], 2: ['sol'] }[dayIdx];
+    if (good.indexOf(b.id) < 0) { var gb = bean(good[0]); out.push('이 주문엔 ' + gb.name + '이 더 맞을 수 있어요 (' + gb.noseRule + ')'); }
+    return out.filter(function (x, i) { return out.indexOf(x) === i; }).slice(0, 3);
+  }
+
+  function senses(s) {
+    var b = bean(s.beanId), bt = s.bt, dev = s.fcAt === null ? -1 : s.t - s.fcAt;
+    var color = bandName(bt);
+    var smell = bt < 120 ? '젖은 풀, 짚 냄새' : bt < 150 ? '고소한 건초 냄새' : bt < 172 ? '빵 굽는 냄새' : bt < 196 ? '캐러멜, 볶은 견과 냄새' : bt < 207 ? b.dev + ' 같은 향' : bt < 217 ? '다크초콜릿, 구운 견과' : '쌉쌀하게 그을린 냄새';
+    if (s.smoke > 6) smell += '. 연기가 매캐해요';
+    var sound = dev < 0 ? (bt > 185 ? '드럼 속이 조용해요… 곧 터질 것 같아요' : '드럼이 돌며 생두가 사락사락 쓸려요') : dev < 50 ? '탁… 타닥 타닥! 크랙이 한창이에요' : dev < 110 ? '크랙이 띄엄띄엄 잦아들어요' : bt > 220 ? '치직… 2차 크랙이 시작될 것 같아요' : '크랙이 거의 멎었어요';
+    var smoke = s.smoke < 1 ? (bt > 170 ? '얇은 흰 김' : '김이 거의 없어요') : s.smoke < 4 ? '흰 연기가 조금' : s.smoke < 7 ? '연기가 짙어져요' : '회색 연기가 드럼에 고여요';
+    return { color: color, smell: smell, sound: sound, smoke: smoke };
+  }
+
+  // 한 모금 마신 느낌 (숫자 대신 말)
+  function taste(res) {
+    var c = res.cup, w = [], flaw = [];
+    w.push(c.sweet >= 7.3 ? '꿀처럼 달아요' : c.sweet >= 6.6 ? '은근히 달아요' : '단맛이 잘 안 느껴져요');
+    w.push(c.acid >= 7.6 ? '레몬처럼 밝게 튀어요' : c.acid >= 5.5 ? '산뜻한 산미가 살짝 있어요' : c.acid >= 4.5 ? '산미는 차분해요' : '산미는 거의 없어요');
+    w.push(c.body >= 7.4 ? '입안을 묵직하게 채워요' : c.body >= 5.5 ? '무게감은 적당해요' : '가볍고 물처럼 빠져요');
+    w.push(c.bitter > 4.2 ? '끝이 쓰고 오래 남아요' : c.bitter > 3.0 ? '끝에 쌉쌀함이 조금 남아요' : '쓴맛 없이 깔끔하게 끝나요');
+    res.path.forEach(function (p) {
+      if (/풋내/.test(p.why)) flaw.push('풋풋한 풀 냄새가 스쳐요');
+      if (/텁텁/.test(p.why)) flaw.push('끝맛이 텁텁해요');
+      if (/스모키/.test(p.why)) flaw.push('연기 냄새가 배었어요');
+      if (p.rule === 'soft') flaw.push('어딘가 탄 맛이 나요');
+      if (/납작/.test(p.why)) flaw.push('맛이 밋밋하게 납작해요');
+      if (/탄 맛/.test(p.why)) flaw.push('탄 맛이 강해요');
+      if (/재·떫/.test(p.why)) flaw.push('끝맛이 재처럼 떫어요');
+      if (/속은 아직/.test(p.why)) flaw.push('속에서 풋풋한 풀맛이 올라와요');
+      if (/들쭉날쭉 → 큰/.test(p.why)) flaw.push('덜 익은 콩이 섞인 듯 맛이 고르지 않아요');
+      if (/들쭉날쭉 → 작은/.test(p.why)) flaw.push('탄 콩 몇 알이 섞인 맛이에요');
+      if (/하얀 콩 \d/.test(p.why)) flaw.push('땅콩 껍질 같은 맛이 섞여요');
+    });
+    return { words: w, flaws: flaw.filter(function (x, i) { return flaw.indexOf(x) === i; }) };
+  }
+
+  // 발견할 규칙: riddle = 스승님 메모(수수께끼), found = 내가 알아낸 말, hit = 이 배치에서 원인과 결과가 함께 보였나
+  var LAWS = [
+    { id: 'hard', riddle: '단단한 콩은 불을 늦게 알아챈다.', found: '단단한 콩은 익는 데 오래 걸려요 → 불을 세게(4~5).', hit: function (s, r) { return bean(s.beanId).dense && (s.dryEnd || 0) >= 330; } },
+    { id: 'soft', riddle: '무른 콩은 첫 불에 데인다.', found: '무른 콩은 겉이 잘 타요 → 처음엔 불을 약하게(4 이하).', hit: function (s, r) { return s.scorch >= 1.5; } },
+    { id: 'wet', riddle: '젖은 콩은 먼저 마르고서야 익는다.', found: '축축한 콩은 마르는 데 오래 걸려요 → 처음 불을 한 칸 세게.', hit: function (s, r) { return s.moistWhy.length > 0 && r.extra > 0; } },
+    { id: 'hot', riddle: '더운 날의 불은 한 칸 더 크게 들린다.', found: '더운 날엔 빨리 익어요 → 불을 한 칸 약하게.', hit: function (s, r) { return DAYS[s.dayIdx].weather === 'hot'; } },
+    { id: 'devshort', riddle: '탁 소리에 바로 문을 열면 콩은 아직 덜 깼다.', found: '크랙 나자마자 빼면 풀 냄새가 나요 → 조금 기다렸다 빼기.', hit: function (s, r) { return r.dev < 45; } },
+    { id: 'light', riddle: '일찍 꺼낸 콩은 레몬을 남긴다.', found: '일찍(밝게) 빼면 상큼해요.', hit: function (s, r) { return r.dropT <= 204; } },
+    { id: 'sweetband', riddle: '단맛은 우유 섞은 초콜릿 빛에서 가장 크다.', found: '밀크초콜릿색에서 빼면 가장 달아요.', hit: function (s, r) { return r.dropT >= 203 && r.dropT <= 208 && r.cup.sweet >= 7; } },
+    { id: 'dark', riddle: '오래 머문 콩은 무거워지고, 무거운 것은 쓰다.', found: '늦게(진하게) 빼면 묵직해지지만 쓴맛도 따라와요.', hit: function (s, r) { return r.dropT >= 211; } },
+    { id: 'smoke', riddle: '숨 막힌 드럼은 쓴 연기를 삼킨다.', found: '연기가 차면 쓴맛이 배요 → 바람을 열기.', hit: function (s, r) { return s.smoke > 5; } },
+    // 2026-12-08 생두 단서 (docs/plans/2026-12-08-green-bean-lot.md 2장)
+    { id: 'big', riddle: '큰 콩은 속이 늦게 따라온다.', found: '큰 콩은 겉이 익어도 속이 덜 익어요 → 크랙 뒤를 조금 더 길게.', hit: function (s, r) { return r.path.some(function (p) { return p.rule === 'big'; }); } },
+    { id: 'mixed', riddle: '섞인 콩은 같이 익지 않는다.', found: '크기가 들쭉날쭉하면 덜 익은 콩과 탄 콩이 같이 나와요 → 목표 색의 한가운데에서 빼기.', hit: function (s, r) { return r.path.some(function (p) { return p.rule === 'mixed'; }); } },
+    { id: 'sugar', riddle: '단내 나는 콩은 첫 불에 잘 그을린다.', found: '단내 나는 콩(내추럴)은 겉이 잘 타요 → 노래지기 전엔 불 3 이하.', hit: function (s, r) { return s.sugar >= 1.5; } },
+    { id: 'quaker', riddle: '혼자 하얀 콩은 땅콩 맛을 낸다.', found: '볶은 뒤 혼자 하얀 콩은 덜 여문 콩이에요 → 식힘판에서 골라내기.', hit: function (s, r) { return s.quakersPicked > 0 && s.goodPicked <= 2; } }
+  ];
+  function discover(s, res, known) {
+    var w = function (id) { return res.path.filter(function (p) { return p.rule === id; }).reduce(function (a, p) { return a + Math.abs(p.v); }, 0.05); };
+    var hits = LAWS.filter(function (L) { return known.indexOf(L.id) < 0 && L.hit(s, res); }).map(function (L) { return L.id; });
+    hits.sort(function (a, b) { return w(b) - w(a); });
+    return hits.slice(0, 1); // 한 판에 하나만: 플레이어가 하나씩 찾게 (UX 검토 12-08)
+  }
+
+  return { lagOf: lagOf, spreadOf: spreadOf, LAWS: LAWS, discover: discover, bandName: bandName, advice: advice, senses: senses, taste: taste, BEANS: BEANS, DAYS: DAYS, GEAR: GEAR, R: R, bean: bean, newRoast: newRoast, step: step, canDrop: canDrop, drop: drop, cup: cup, judge: judge, phaseOf: phaseOf, fmt: fmt, beanColor: beanColor, moistureOf: moistureOf };
+})();
+if (typeof module !== 'undefined') module.exports = Core;
+</script><script>
+// ===== Scene: 따뜻한 픽셀 가게 (200x112 캔버스를 크게 늘려 그린다) =====
+var Scene = (function () {
+  'use strict';
+  var cv = document.getElementById('shop'), g = cv.getContext('2d');
+  var W = 200, H = 112, frame = 0;
+  var opt = { weather: 'clear', time: 'day', roasting: false, smoke: 0, bt: 92, gear: [], guest: false };
+  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function r(x, y, w, h, c) { g.fillStyle = c; g.fillRect(x | 0, y | 0, w | 0, h | 0); }
+  function has(id) { return opt.gear.indexOf(id) >= 0; }
+
+  function draw() {
+    var eve = opt.time === 'evening';
+    // 벽
+    r(0, 0, W, 70, eve ? '#6b4a3a' : '#e9c9a0');
+    for (var x = 0; x < W; x += 10) r(x, 0, 1, 52, eve ? '#5e4032' : '#e0bd92');
+    r(0, 52, W, 18, eve ? '#5a3524' : '#a8693f');
+    r(0, 52, W, 2, eve ? '#7a4a33' : '#c8844f');
+    // 바닥
+    r(0, 70, W, 42, eve ? '#4a2c1c' : '#8a5634');
+    for (var y = 74; y < H; y += 7) r(0, y, W, 1, eve ? '#3e2416' : '#76462a');
+    for (var i = 0; i < 12; i++) r((i * 37 + (i % 2) * 17) % W, 70 + (i % 6) * 7, 1, 7, eve ? '#3e2416' : '#76462a');
+
+    // 창문
+    var sky = eve ? '#2a2f52' : opt.weather === 'rain' ? '#8a9aa8' : opt.weather === 'hot' ? '#f3c98a' : '#a9d8ea';
+    r(10, 8, 44, 38, '#4a2f1f'); r(13, 11, 38, 32, sky);
+    if (eve) { [[18, 15], [30, 20], [44, 14], [38, 30], [22, 34]].forEach(function (p) { r(p[0], p[1], 1, 1, '#fff3c4'); }); r(40, 16, 5, 5, '#f6e7b0'); r(41, 16, 4, 4, '#2a2f52'); }
+    else if (opt.weather === 'rain') { for (var k = 0; k < 14; k++) { var rx = 13 + (k * 7 + frame) % 38, ry = 11 + (k * 11 + frame * 2) % 30; r(rx, ry, 1, 3, '#d8e4ee'); } r(13, 39, 38, 4, '#74838f'); }
+    else if (opt.weather === 'hot') { r(36, 14, 9, 9, '#ffb347'); r(37, 13, 7, 11, '#ffb347'); for (var q = 0; q < 3; q++) r(15 + q * 11, 36 + ((frame >> 3) + q) % 3, 8, 1, '#f7dcae'); }
+    else { r(38, 14, 8, 8, '#fff1a8'); r(16, 30, 12, 3, '#ffffff'); r(19, 28, 8, 3, '#ffffff'); }
+    r(31, 11, 2, 32, '#4a2f1f'); r(13, 26, 38, 2, '#4a2f1f');
+    r(8, 45, 48, 3, '#6a4330');
+    // 화분
+    r(58, 40, 6, 6, '#b5562f'); r(57, 34, 3, 6, '#5d8a4a'); r(61, 31, 3, 9, '#6fa055'); r(59, 30, 2, 4, '#5d8a4a');
+
+    // 램프
+    r(99, 0, 1, 10, '#3a2a1f'); r(95, 10, 9, 4, '#b5562f');
+    if (eve) { g.fillStyle = 'rgba(255,214,140,.22)'; g.beginPath(); g.moveTo(99, 14); g.lineTo(70, 70); g.lineTo(130, 70); g.closePath(); g.fill(); r(97, 14, 5, 2, '#ffe2a0'); }
+
+    // 선반과 원두 봉투
+    r(120, 22, 72, 3, '#6a4330'); r(120, 40, 72, 3, '#6a4330');
+    ['#c9a66b', '#8f5b3a', '#d8c39a', '#b5562f', '#c9a66b', '#7a4626', '#d8c39a'].forEach(function (c, i) { r(123 + i * 10, 12, 7, 10, c); r(124 + i * 10, 15, 5, 2, '#f4e6c8'); });
+    ['#e9d3a8', '#e9d3a8', '#a8693f', '#e9d3a8', '#a8693f'].forEach(function (c, i) { r(124 + i * 13, 32, 9, 8, c); });
+
+    // 사이클론
+    if (has('cyclone')) { r(104, 8, 2, 22, '#9aa3a8'); r(108, 24, 10, 4, '#c3cacd'); r(109, 28, 8, 6, '#b0b8bc'); r(111, 34, 4, 4, '#9aa3a8'); r(106, 24, 2, 2, '#9aa3a8'); }
+
+    // 로스터
+    r(76, 0, 4, 24, '#4a3a34'); // 굴뚝
+    r(68, 22, 20, 6, '#3a2a24'); r(72, 18, 12, 4, '#5a4038'); // 호퍼
+    r(64, 28, 30, 34, '#8c2f2a'); r(64, 28, 30, 3, '#a8423a'); r(64, 59, 30, 3, '#6a221e');
+    r(70, 34, 18, 18, '#2a1a16'); r(72, 36, 14, 14, opt.roasting ? Core.beanColor(opt.bt) : '#3a2620');
+    r(78, 36, 2, 14, 'rgba(0,0,0,.25)');
+    r(90, 40, 3, 3, '#e9b872'); r(90, 46, 3, 3, '#e9b872');
+    r(66, 62, 4, 10, '#3a2a24'); r(88, 62, 4, 10, '#3a2a24');
+    if (opt.roasting) { var fl = (frame >> 2) % 2; r(72, 62, 14, 3, fl ? '#ff9a3c' : '#ffc15a'); r(75, 61, 8, 2, '#ffe08a'); }
+    // 연기
+    if (opt.roasting || opt.smoke > 0) {
+      var n = Math.min(10, 2 + Math.round(opt.smoke));
+      for (var s = 0; s < n; s++) { var ph = (frame * 0.6 + s * 9) % 40; var sx = 77 + Math.sin((ph + s) / 5) * 3, sy = -ph * 0.9 + 0; if (sy > -30) r(sx, 0 + sy + 6, 3, 3, opt.smoke > 6 ? 'rgba(90,80,75,.7)' : 'rgba(235,230,225,.6)'); }
+    }
+    // 쿨링 트레이
+    var trayW = has('tray') ? 34 : 24, tx = 79 - trayW / 2;
+    r(tx, 72, trayW, 6, '#6e7579'); r(tx + 2, 72, trayW - 4, 3, opt.roasting ? '#3a2620' : '#5a4a40'); r(78, 68, 2, 5, '#6e7579');
+    if (has('tray')) { r(tx + trayW - 3, 66, 2, 7, '#6e7579'); }
+
+    // 로스터 (사람)
+    r(100, 52, 8, 8, '#f0c9a0'); r(100, 50, 8, 3, '#3a2a1f'); r(99, 60, 10, 14, '#4f7a3a'); r(101, 60, 6, 12, '#e9e1d0'); r(100, 74, 3, 8, '#3a2a1f'); r(105, 74, 3, 8, '#3a2a1f');
+    r(102, 55, 1, 1, '#3a2a1f'); r(105, 55, 1, 1, '#3a2a1f');
+
+    // 카운터
+    r(116, 62, 34, 4, '#c8844f'); r(118, 66, 30, 18, '#8a5634'); r(118, 66, 30, 2, '#6a4330');
+    r(124, 57, 5, 5, '#fff7ee'); r(129, 58, 2, 2, '#fff7ee'); r(138, 58, 5, 4, '#fff7ee');
+    if (!still || frame === 0) { var st = (frame >> 3) % 3; r(125 + st % 2, 50 - st, 1, 4, 'rgba(255,255,255,.7)'); }
+
+    // 생두 자루
+    [[156, 70], [170, 70], [163, 60]].forEach(function (p, i) { r(p[0], p[1], 14, 16, '#c9a66b'); r(p[0] + 1, p[1], 12, 2, '#b08c55'); r(p[0] + 4, p[1] + 6, 6, 1, '#7a5a33'); r(p[0] + 5, p[1] + 9, 4, 1, '#7a5a33'); if (opt.weather === 'rain' && !has('dehum')) r(p[0], p[1] + 12, 14, 4, '#9c8053'); });
+    // 고양이
+    r(165, 56, 10, 4, '#e8994a'); r(173, 54, 4, 4, '#e8994a'); r(173, 53, 1, 1, '#e8994a'); r(176, 53, 1, 1, '#e8994a'); r(163, 58, 3, 1, '#e8994a');
+    // 제습기
+    if (has('dehum')) { r(186, 66, 10, 18, '#f1ede4'); r(187, 68, 8, 2, '#c9c3b6'); r(189, 74, 4, 2, (frame >> 4) % 2 ? '#7fc4e8' : '#5aa8d0'); }
+
+    // 손님 (저녁)
+    if (opt.guest) { r(152, 66, 8, 2, '#6a4330'); r(155, 68, 2, 14, '#6a4330'); r(151, 54, 8, 8, '#e8bc90'); r(150, 52, 10, 3, '#5a3a2a'); r(150, 62, 10, 6, '#b5562f'); r(146, 60, 5, 2, '#e8bc90'); }
+
+    if (eve) { g.fillStyle = 'rgba(30,20,40,.18)'; g.fillRect(0, 0, W, H); }
+  }
+
+  var last = 0;
+  function loop(ts) { if (!ts || ts - last > 90) { last = ts || 0; frame++; draw(); } if (!still) requestAnimationFrame(loop); }
+  function set(o) { for (var k in o) opt[k] = o[k]; if (still) draw(); }
+  loop();
+  return { set: set };
+})();
+</script><script>
+// ===== UI: 한 화면에 할 일 하나 =====
+(function () {
+  'use strict';
+  var C = Core, app = document.getElementById('app'), bar = document.getElementById('bar');
+  var S;
+  var K = { acid: '산미', sweet: '단맛', body: '바디', bitter: '쓴맛' };
+  var HEAT = ['', '아주 약하게', '약하게', '보통', '세게', '아주 세게'];
+  var AIR = ['닫음', '반쯤', '활짝'];
+
+  var GLOSS = {
+    '화력': '드럼 아래 불의 세기. 올리면 원두 온도가 빨리 오르지만, 바로 따라오지 않고 한두 칸 뒤에 반응해요.',
+    '바람': '드럼 안 공기를 빼는 정도(댐퍼). 열면 연기와 채프가 빠지고 온도가 조금 덜 올라요. 닫으면 열이 차지만 연기가 고여요.',
+    'RoR': '1분에 원두 온도가 몇 도 오르는지. 크랙이 가까울수록 천천히 줄어드는 게 보통이에요. 크랙 뒤 갑자기 0 가까이 떨어지거나 다시 치솟으면 맛이 망가져요.',
+    '건조': '생두 속 물을 빼는 단계. 초록에서 노랑으로 변할 때(약 150℃)까지. 생두가 눅눅하면 길어져요.',
+    '마이야르': '노랗게 된 뒤 1차 크랙까지, 갈변하며 단맛과 고소함이 만들어지는 단계. 전체 시간의 3분의 1 남짓이면 단맛이 잘 붙어요.',
+    '1차 크랙': '원두 속 수증기가 터지며 "탁, 타닥" 소리가 나는 순간(약 196℃). 여기서부터 배출할 수 있어요.',
+    '디벨롭': '1차 크랙부터 배출까지. 짧으면 밝고 풋내가 날 수 있고, 길면 바디가 붙는 대신 산미가 죽어요.',
+    '배출': '드럼 문을 열어 원두를 쿨링 트레이로 쏟는 것. 이때 온도가 볶음 정도를 정해요.',
+    '수분': '생두가 머금은 물. 보통 10~12%. 비 오는 날 창고에서 물을 먹으면 건조가 길어져요.',
+    '밀도': '생두가 얼마나 단단한지. 높은 곳에서 자란 단단한 생두는 열을 천천히 받아요.',
+    '배치가 지나온 길': '이 원두가 창고에서 컵까지 오면서 무엇 때문에 어떤 맛이 바뀌었는지 이은 줄이에요.',
+    '반 갈라 보기': '샘플 스푼으로 꺼낸 콩 한 알을 반으로 갈라 겉색과 속색을 비교하는 것. 작은 그림의 바깥 테가 겉, 가운데가 속이에요. 속은 늘 겉보다 늦게 익어요.',
+    '식힘판': '배출한 원두를 쏟아 식히는 둥근 판. 여기서 이상한 콩을 손으로 골라낼 수 있어요.'
+  };
+  function tm(w) { return '<button type="button" class="term" data-act="term" data-id="' + w + '">' + w + '</button>'; }
+
+  function loadNotes() { try { return JSON.parse(localStorage.getItem('roastery-beanclues-notes') || '[]'); } catch (e) { return []; } }
+  function saveNotes() { try { localStorage.setItem('roastery-beanclues-notes', JSON.stringify(S.notes.slice(-30))); } catch (e) {} }
+  function loadKnown() { try { return JSON.parse(localStorage.getItem('roastery-beanclues-known') || '[]'); } catch (e) { return []; } }
+  function saveKnown() { try { localStorage.setItem('roastery-beanclues-known', JSON.stringify(S.known)); } catch (e) {} }
+  function law(id) { return C.LAWS.filter(function (L) { return L.id === id; })[0]; }
+  function bookBlock(open) {
+    var n = S.known.length, all = C.LAWS.length;
+    return '<details class="card book"' + (open ? ' open' : '') + '><summary><b>발견 노트</b> <span class="small muted">' + n + ' / ' + all + '</span></summary>' +
+      '<p class="small muted">찢긴 스승님 메모예요. 볶아 보면서 뜻을 알아내면 채워져요. 생두의 특징(크기, 고른 정도, 단단함, 축축함, 냄새)과 빼는 때만 알면 돼요.</p><ul class="small">' +
+      C.LAWS.map(function (L) { return S.known.indexOf(L.id) >= 0 ? '<li class="found"><b>' + L.found + '</b><br><span class="muted">"' + L.riddle + '"</span></li>' : '<li class="unk">??? <span class="muted">— "' + L.riddle + '"</span></li>'; }).join('') + '</ul></details>';
+  }
+  function fresh() {
+    S = { screen: 'intro', day: 0, cash: C.R.startCash, gear: [], happy: 0, results: [], roast: null, beanId: null, h: 4, a: 1, res: null, look: null, seen: {}, known: loadKnown(), trial: false, trials: 0, newFound: [], nudges: {}, notes: loadNotes(), showGraph: false };
+  }
+  fresh();
+
+  function won(v) { return v + '만 원'; }
+
+  function renderBar() {
+    var d = C.DAYS[S.day];
+    bar.innerHTML = '<b>' + (S.screen === 'end' || S.screen === 'intro' ? '금요일 마감' : d.label) + '</b>' +
+      '<span>현금 <b>' + won(S.cash) + '</b></span><span class="pill">금요일 임대료 ' + won(C.R.rent) + '</span>' +
+      '<span class="pill">기뻐한 단골 ' + S.happy + '/3</span>';
+    if (S.screen === 'intro') bar.innerHTML = '<b>스승의 로스터리</b><span class="sp"></span><span class="pill">생두 단서 시험판</span>';
+  }
+
+  function render() {
+    renderBar();
+    var f = { intro: intro, day: day, inspect: inspect, roast: roast, tray: trayScreen, result: result, gear: gearScreen, end: end }[S.screen];
+    app.innerHTML = f();
+    drawBeans();
+    if (S.screen === 'roast') { lastPhase = null; paintRoast(); }
+    window.scrollTo(0, 0);
+  }
+
+  // ---------- 화면들 ----------
+  function intro() {
+    Scene.set({ time: 'day', weather: 'clear', roasting: false, smoke: 0, gear: [], guest: false });
+    return '<p class="kicker">월요일 아침</p><h1>스승님의 작은 로스터리</h1>' +
+      '<p>스승님이 남긴 로스터 한 대, 생두 자루 몇 개, 그리고 창고에서 자는 고양이.</p>' +
+      '<p>이번 주는 단골 세 곳이 하루에 한 곳씩 원두를 부탁해요. 직접 불을 만지면서 볶아 보세요.</p>' +
+      '<div class="card"><b>이번 주 목표</b><p>금요일 마감까지 임대료 <b>' + won(C.R.rent) + '</b> 모으기<br>단골 셋 중 <b>둘</b> 이상 기쁘게 하기</p>' +
+      '<p class="small muted">지금 현금 ' + won(C.R.startCash) + '. 원두 한 배치에 생두 값 ' + won(C.R.beanCost) + '.</p></div>' +
+      '<p class="small muted">밑줄 친 말은 눌러 보면 뜻이 나와요.</p>' +
+      '<div class="sticky"><button class="btn" data-act="start">가게 문 열기</button></div>';
+  }
+
+  function condText(q) { return K[q.k] + ' ' + q.v + (q.op === '>=' ? ' 이상' : ' 이하'); }
+
+  function day() {
+    var d = C.DAYS[S.day];
+    Scene.set({ time: 'day', weather: d.weather, roasting: false, smoke: 0, gear: S.gear, guest: false });
+    var beans = C.BEANS.map(function (b) {
+      var n = S.notes.filter(function (x) { return x.bean === b.id; }).length;
+      return '<button class="choice" data-act="inspect" data-id="' + b.id + '"><div class="row" style="gap:12px;flex-wrap:nowrap"><canvas class="beanpic sm" data-bean="' + b.id + '" width="96" height="48"></canvas><div><b>' + b.name + '</b><div class="small muted">' + b.from + (n ? ' · 노트 ' + n + '줄' : '') + '</div></div></div></button>';
+    }).join('');
+    return '<p class="kicker">' + d.label + ' · ' + d.wName + '</p><h1>' + d.cust.name + '</h1>' +
+      '<p class="muted">' + d.wLine + '</p>' +
+      '<div class="card"><p class="quote">"' + d.cust.want + '"</p><p class="small">— ' + d.cust.who + '</p>' +
+      '<details class="small"><summary>사장님 말을 숫자로 보면</summary><p>' + d.cust.conds.map(function (q) { return '<span class="chip">' + condText(q) + '</span>'; }).join('') + '</p></details>' +
+      '<p class="small muted">딱 맞추면 대금 ' + won(C.R.pay * 1.5) + ', 반쯤이면 ' + won(C.R.pay) + ', 빗나가면 ' + won(C.R.pay * 0.4) + '.</p></div>' +
+      '<h2>창고의 생두</h2><p class="small muted">하나를 골라 자세히 보세요.</p>' + beans + bookBlock(false);
+  }
+
+  function inspect() {
+    var b = C.bean(S.look), d = C.DAYS[S.day], mo = C.moistureOf(b, d, S.gear), wet = mo.v > b.moist;
+    var seen = S.seen[b.id] || {};
+    var tags = function (k) { var t = (b.tags[k] || []).slice(); if (k === 'hand' && wet) t.push('축축함'); return t.map(function (x) { return '<span class="chip trait">' + x + '</span>'; }).join(''); };
+    var line = function (k, label, text) { return '<div class="sense"><button class="btn ghost small" data-act="sense" data-id="' + k + '">' + label + '</button><div>' + (seen[k] ? '<div>' + tags(k) + '</div>' + text : '<span class="muted">…</span>') + '</div></div>'; };
+    var hand = b.hand + (wet ? ' <b>오늘은 눅눅하고 차가워요.</b> 물을 먹었나 봐요.' : '');
+    var eye = b.eye + (wet ? ' 평소보다 색이 짙어 보여요.' : '');
+    var notes = S.notes.filter(function (x) { return x.bean === b.id; });
+    return '<p class="kicker">' + d.label + ' · 생두 살펴보기</p><h1>' + b.name + '</h1><p class="muted small">' + b.from + '</p>' +
+      '<canvas class="beanpic" data-bean="' + b.id + '" data-wet="' + (wet ? 1 : 0) + '" width="240" height="120" aria-label="' + b.name + ' 생두"></canvas>' +
+      '<div class="card">' + line('eye', '눈으로', eye) + line('hand', '손으로', hand) + line('nose', '냄새', b.nose) + '</div>' +
+      (notes.length ? '<div class="card"><b>내 로스팅 노트</b><ul class="small">' + notes.map(function (n) { return '<li>' + n.text + '</li>'; }).join('') + '</ul></div>' : '') +
+      '<div class="row"><button class="btn" data-act="bean" data-id="' + b.id + '">납품용으로 볶기</button>' +
+      '<button class="btn ghost" data-act="trial" data-id="' + b.id + '"' + (S.trials >= 2 || S.cash < 3 ? ' disabled' : '') + '>시험 볶기 (3만 원, 오늘 ' + (2 - S.trials) + '번 남음)</button>' +
+      '<button class="btn ghost" data-act="back">다른 생두 보기</button></div>' +
+      '<p class="small muted">시험 볶기는 손님에게 보내지 않고 맛만 봐요. 무엇이 맛을 바꾸는지 알아보는 데 써요.</p>';
+  }
+
+  function drawBeans() {
+    document.querySelectorAll('canvas.beanpic').forEach(function (cv) {
+      var b = C.bean(cv.dataset.bean), wet = cv.dataset.wet === '1', g = cv.getContext('2d'), W = cv.width, H = cv.height, L = b.look;
+      g.imageSmoothingEnabled = false; g.fillStyle = '#d8c39a'; g.fillRect(0, 0, W, H);
+      g.fillStyle = '#ccb486'; for (var i = 0; i < W; i += 6) g.fillRect(i, 0, 1, H);
+      var seed = b.id.length * 97, rnd = function () { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+      var n = W > 100 ? 16 : 6, sc = W / 240;
+      for (var k = 0; k < n; k++) {
+        var cx = (18 + (k % 6) * 38 + rnd() * 10) * sc * (W > 100 ? 1 : 2.4), cy = (22 + Math.floor(k / 6) * 36 + rnd() * 8) * sc * (W > 100 ? 1 : 2.2);
+        var sz = (15 + (rnd() - 0.5) * 8 * (1 - L.even)) * L.size * sc * (W > 100 ? 1 : 2.2), ang = rnd() * Math.PI;
+        var defect = k < L.defects, col = L.col.map(function (v) { return Math.round((v + (rnd() - 0.5) * 14) * (wet ? 0.82 : 1)); });
+        if (defect) col = k % 2 ? [60, 52, 40] : col;
+        g.save(); g.translate(cx, cy); g.rotate(ang);
+        g.fillStyle = 'rgb(' + col.join(',') + ')'; g.beginPath(); g.ellipse(0, 0, sz, sz * (L.long ? 0.55 : 0.68), 0, 0, 7); g.fill();
+        g.strokeStyle = 'rgba(40,40,20,.45)'; g.lineWidth = Math.max(1, sz / 6); g.beginPath(); g.moveTo(-sz * 0.7, 0); g.quadraticCurveTo(0, sz * 0.18, sz * 0.7, 0); g.stroke();
+        if (defect && k % 2 === 0) { g.fillStyle = '#d8c39a'; g.fillRect(sz * 0.2, -sz, sz, sz * 2); }
+        if (L.kind === 'natural') { for (var m = 0; m < 3; m++) { g.fillStyle = m % 2 ? 'rgba(140,96,40,.45)' : 'rgba(200,170,90,.45)'; g.fillRect((rnd() - 0.6) * sz, (rnd() - 0.6) * sz * 0.6, sz * 0.35, sz * 0.22); } }
+        else { g.fillStyle = 'rgba(170,210,200,.25)'; g.beginPath(); g.ellipse(-sz * 0.2, -sz * 0.2, sz * 0.5, sz * 0.25, 0, 0, 7); g.fill(); }
+        g.strokeStyle = 'rgba(235,230,200,.7)'; g.lineWidth = Math.max(1, sz / 12); g.beginPath(); g.moveTo(-sz * 0.4, sz * 0.04); g.lineTo(sz * 0.35, sz * 0.06); g.stroke();
+        if (wet) { g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(-sz * 0.4, -sz * 0.45, sz * 0.35, sz * 0.12); }
+        g.restore();
+      }
+    });
+  }
+
+  function hintFor(s) {
+    var ph = C.phaseOf(s);
+    if (S.day === 0 && !S.trials && ph === 'dry' && !S.results.length) return '「불 붙이기」를 누르면 시간이 흘러요. 화력과 바람은 언제든 바꿀 수 있고, 1차 크랙(탁!)이 나면 배출할 수 있어요.';
+    var bb = C.bean(s.beanId), fits = { sugar: bb.look.kind === 'natural', big: bb.look.size >= 0.95, mixed: C.spreadOf(bb) >= 4 };
+    var pool = { dry: ['hard', 'soft', 'wet', 'hot', 'sugar'], maillard: ['big', 'sweetband'], dev: ['devshort', 'big', 'mixed', 'sweetband', 'light', 'dark', 'smoke'] }[ph].filter(function (id) { return S.known.indexOf(id) < 0 && fits[id] !== false; });
+    if (!pool.length) return '이 단계에서 아는 건 다 알아냈어요.';
+    return '스승님 메모 한 줄: <i>"' + law(pool[0]).riddle + '"</i>';
+  }
+
+  var timer = null, lastPhase = null;
+  function roast() {
+    var s = S.roast, b = C.bean(s.beanId);
+    Scene.set({ roasting: true, bt: s.bt, smoke: s.smoke });
+    var seg = function (act, labels, cur, from) { var o = ''; for (var i = from; i < labels.length; i++) o += '<button data-act="' + act + '" data-id="' + i + '" aria-pressed="' + (i === cur) + '">' + labels[i] + '</button>'; return o; };
+    return '<p class="kicker">' + C.DAYS[S.day].label + ' · ' + b.name + '</p><h2>로스터 앞에서</h2>' +
+      '<p class="small muted">실제 1초에 로스팅 5초. 한 배치가 3분 안쪽이에요. 숫자보다 색, 냄새, 소리를 보세요.</p>' +
+      '<div class="roastgrid"><canvas id="drum" width="120" height="120" aria-label="드럼 창으로 본 원두"></canvas>' +
+      '<div class="senses"><div><span class="lab">시간</span><b id="sT"></b> <span class="muted small" id="sTs"></span></div>' +
+      '<div><span class="lab">색</span><span id="sC"></span></div><div><span class="lab">냄새</span><span id="sN"></span></div>' +
+      '<div><span class="lab">소리</span><span id="sS"></span></div><div><span class="lab">연기</span><span id="sK"></span></div></div></div>' +
+      '<div class="phase" id="phase"></div>' +
+      '<div class="target"><div class="small"><b>' + (S.trial ? '시험 볶기' : '납품: ' + C.DAYS[S.day].cust.name) + '</b> · "' + C.DAYS[S.day].cust.want + '"</div><div class="strip" id="strip"></div><div class="small" id="devline"></div></div>' +
+      '<div class="log" aria-live="polite" id="log"></div>' +
+      '<div class="hint" id="hint"></div>' +
+      '<div class="knobs"><span>' + tm('화력') + '</span><div class="seg" id="segH">' + seg('heat', ['', '1', '2', '3', '4', '5'], S.h, 1) + '</div>' +
+      '<span>' + tm('바람') + '</span><div class="seg" id="segA">' + seg('air', AIR, S.a, 0) + '</div></div>' +
+      '<div class="row" style="margin:8px 0 10px"><button class="btn" data-act="run" id="runBtn">불 붙이기</button>' +
+      '<button class="btn ghost" data-act="trier" id="trierBtn">샘플 스푼 (반 갈라 보기)</button>' +
+      '<button class="btn" data-act="drop" id="dropBtn" disabled>배출 (크랙 뒤에)</button></div>' +
+      '<details id="gdet"' + (S.showGraph ? ' open' : '') + '><summary class="small">숫자와 그래프로 보기</summary>' +
+      '<p class="small">원두 온도 <b id="gBT"></b> · 30초 뒤 약 <b id="gBTs"></b> · ' + tm('RoR') + ' <b id="gR"></b>℃/분 · 연기 <b id="gS"></b>/10</p>' +
+      '<canvas class="graph" id="graph" width="720" height="300" aria-label="원두 온도와 RoR 그래프"></canvas></details>';
+  }
+
+  function drawDrum() {
+    var cv = document.getElementById('drum'); if (!cv) return;
+    var g = cv.getContext('2d'), s = S.roast, W = 120, c = C.beanColor(s.bt), t = Date.now() / 600;
+    g.fillStyle = '#2a1a16'; g.fillRect(0, 0, W, W);
+    g.fillStyle = '#4a302a'; g.beginPath(); g.arc(60, 60, 54, 0, 7); g.fill();
+    g.save(); g.beginPath(); g.arc(60, 60, 50, 0, 7); g.clip();
+    g.fillStyle = timer ? '#3a2018' : '#2e1c16'; g.fillRect(0, 0, W, W);
+    for (var i = 0; i < 46; i++) {
+      var ang = (i * 2.39 + (timer ? t : 0)) % (Math.PI * 2), rad = 16 + (i * 7) % 30;
+      var x = 60 + Math.cos(ang) * rad * 0.9, y = 78 + Math.sin(ang) * rad * 0.45 - (i % 5);
+      g.fillStyle = c; g.beginPath(); g.ellipse(x, y, 5, 3.4, ang, 0, 7); g.fill();
+      g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(x - 3, y, 6, 1);
+    }
+    if (s.smoke > 1) { g.fillStyle = 'rgba(210,205,200,' + Math.min(0.55, s.smoke / 14) + ')'; g.fillRect(0, 0, W, W); }
+    g.restore();
+    g.strokeStyle = '#a8423a'; g.lineWidth = 4; g.beginPath(); g.arc(60, 60, 52, 0, 7); g.stroke();
+  }
+
+  function paintRoast() {
+    var s = S.roast; if (!s || S.screen !== 'roast') return;
+    var ph = C.phaseOf(s), $ = function (id) { return document.getElementById(id); }, se = C.senses(s);
+    $('sT').textContent = C.fmt(s.t); $('sTs').textContent = s.fcAt !== null ? '크랙 뒤 ' + (s.t - s.fcAt) + '초' : '';
+    $('sC').innerHTML = '<span class="swatch" style="background:' + C.beanColor(s.bt) + '"></span>' + se.color;
+    $('sN').textContent = se.smell; $('sS').textContent = se.sound; $('sK').textContent = se.smoke;
+    $('phase').innerHTML = '<div style="flex:9;background:#7f9a5a" class="' + (ph === 'dry' ? 'on' : '') + '">건조</div><div style="flex:10;background:#b07a3c" class="' + (ph === 'maillard' ? 'on' : '') + '">마이야르</div><div style="flex:4;background:#6a3a20" class="' + (ph === 'dev' ? 'on' : '') + '">디벨롭</div>';
+    var tail = s.log.slice(-2), lastWarn = s.log.filter(function (l) { return l.k === 'warn'; }).slice(-1); if (lastWarn.length && tail.indexOf(lastWarn[0]) < 0) tail = lastWarn.concat(s.log.slice(-1));
+    $('log').innerHTML = tail.map(function (l) { return '<div class="' + l.k + '">' + C.fmt(l.t) + ' · ' + (l.cut ? '<span class="cut" aria-hidden="true" style="background:' + l.cut[0] + '"><i style="background:' + l.cut[1] + '"></i></span>' : '') + l.text + '</div>'; }).join('') || '<div>' + C.fmt(0) + ' · 생두를 넣었어요. 불을 붙이면 시작해요.</div>';
+    if (lastPhase !== ph) { $('hint').innerHTML = hintFor(s); lastPhase = ph; }
+    var tg = C.DAYS[S.day].target, lo = 186, hi = 226, pos = function (v) { return Math.max(0, Math.min(100, (v - lo) / (hi - lo) * 100)); };
+    var grad = []; for (var v = lo; v <= hi; v += 4) grad.push(C.beanColor(v) + ' ' + pos(v) + '%');
+    $('strip').innerHTML = '<div class="bandbar" style="background:linear-gradient(90deg,' + grad.join(',') + ')"></div>' + (S.known.indexOf('sweetband') >= 0 ? '<div class="zone" title="단맛 구간" style="left:' + pos(203) + '%;width:' + (pos(208) - pos(203)) + '%"></div>' : '') + '<div class="now" style="left:' + pos(s.bt) + '%"></div>';
+    var dv = s.fcAt === null ? null : s.t - s.fcAt;
+    $('devline').innerHTML = '지금 색: <b>' + C.bandName(s.bt) + '</b>' + (dv === null ? '' : ' · 크랙 뒤 <b>' + dv + '초</b>');
+    var db = $('dropBtn'); db.disabled = !C.canDrop(s); db.textContent = C.canDrop(s) ? '배출하기' : '배출 (크랙 뒤에)';
+    $('runBtn').textContent = timer ? '잠깐 멈춤' : (s.t ? '이어서 볶기' : '불 붙이기');
+    $('trierBtn').disabled = !s.t;
+    if ($('gdet').open) {
+      var cl = JSON.parse(JSON.stringify(s)); for (var i = 0; i < 6 && !cl.done; i++) C.step(cl, S.h, S.a);
+      $('gBT').textContent = Math.round(s.bt) + '℃'; $('gBTs').textContent = Math.round(cl.bt) + '℃'; $('gR').textContent = s.ror.toFixed(1); $('gS').textContent = Math.round(s.smoke);
+      drawGraph();
+    }
+    drawDrum();
+    Scene.set({ bt: s.bt, smoke: s.smoke });
+  }
+
+  var actx = null;
+  function crackSound() {
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      for (var i = 0; i < 7; i++) {
+        var t0 = actx.currentTime + i * (0.18 + Math.random() * 0.35), len = 0.03;
+        var buf = actx.createBuffer(1, actx.sampleRate * len, actx.sampleRate), d = buf.getChannelData(0);
+        for (var j = 0; j < d.length; j++) d[j] = (Math.random() * 2 - 1) * Math.pow(1 - j / d.length, 3);
+        var src = actx.createBufferSource(), gn = actx.createGain(); gn.gain.value = 0.35;
+        src.buffer = buf; src.connect(gn); gn.connect(actx.destination); src.start(t0);
+      }
+    } catch (e) {}
+  }
+
+  function stopTimer() { if (timer) { clearInterval(timer); timer = null; } }
+  function startTimer() {
+    stopTimer();
+    timer = setInterval(function () {
+      var s = S.roast; if (!s || S.screen !== 'roast') { stopTimer(); return; }
+      var hadFc = s.fcAt;
+      C.step(s, S.h, S.a);
+      if (hadFc === null && s.fcAt !== null) crackSound();
+      if (s.done) { stopTimer(); toTray(); } else paintRoast();
+    }, 1000);
+  }
+
+  function drawGraph() {
+    var cv = document.getElementById('graph'); if (!cv) return;
+    var g = cv.getContext('2d'), w = cv.width, h = cv.height, s = S.roast;
+    var L = 52, Rr = 48, T = 34, B = 34, pw = w - L - Rr, ph = h - T - B, TM = 900;
+    if (s.t > TM - 60) TM = s.t + 120;
+    var X = function (t) { return L + t / TM * pw; }, Y = function (bt) { return T + ph - (bt - 80) / 160 * ph; }, Yr = function (r) { return T + ph - r / 20 * ph; };
+    g.clearRect(0, 0, w, h); g.font = '20px sans-serif'; g.textBaseline = 'middle';
+    g.fillStyle = '#fbf4e8'; g.fillRect(L, T, pw, ph);
+    // 가로 눈금 (왼쪽 온도, 오른쪽 RoR)
+    [100, 150, 196, 220].forEach(function (v) { g.fillStyle = v === 196 ? '#e9b872' : '#e6d8c0'; g.fillRect(L, Y(v), pw, v === 196 ? 2 : 1); g.fillStyle = '#7a4626'; g.textAlign = 'right'; g.fillText(v + '°', L - 6, Y(v)); });
+    [0, 10, 20].forEach(function (v) { g.fillStyle = '#d9824a'; g.textAlign = 'left'; g.fillText(v, L + pw + 6, Yr(v)); });
+    // 세로 눈금 (분)
+    g.textAlign = 'center'; g.fillStyle = '#9a8670';
+    for (var m = 2; m * 60 - 60 <= TM; m += 2) { var x = X(m * 60 - 60); g.fillRect(x, T + ph, 1, 6); g.fillText(m + '분', x, T + ph + 18); }
+    // 범례
+    g.textAlign = 'left'; g.fillStyle = '#7a4626'; g.fillRect(L, 10, 22, 4); g.fillText('원두 온도 (왼쪽)', L + 28, 13);
+    g.fillStyle = '#d9824a'; g.fillRect(L + 230, 10, 22, 4); g.fillText('RoR (오른쪽)', L + 258, 13);
+    // 단계 표시
+    function vmark(t, label, col) { var x = X(t); g.fillStyle = col; g.fillRect(x, T, 2, ph); g.textAlign = 'left'; g.fillText(label, x + 6, T + 16); }
+    if (s.dryEnd !== null) vmark(s.dryEnd, '노랑', '#b8a04a');
+    if (s.fcAt !== null) vmark(s.fcAt, '크랙', '#b5562f');
+    function line(f, col, wd) { g.strokeStyle = col; g.lineWidth = wd; g.lineJoin = 'round'; g.beginPath(); s.hist.forEach(function (p, i) { var x = X(p.t), y = f(p); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); }
+    if (s.hist.length > 1) { line(function (p) { return Yr(p.ror); }, '#d9824a', 3); line(function (p) { return Y(p.bt); }, '#7a4626', 4); }
+    var lp = s.hist[s.hist.length - 1]; g.fillStyle = '#7a4626'; g.beginPath(); g.arc(X(lp.t), Y(lp.bt), 6, 0, 7); g.fill();
+  }
+
+  function result() {
+    var s = S.roast, res = S.res, d = C.DAYS[S.day], c = res.cup, j = S.judge, tt = C.taste(res), b = C.bean(s.beanId);
+    Scene.set({ roasting: false, smoke: 0 });
+    var bars = ['acid', 'sweet', 'body', 'bitter'].map(function (k) {
+      var q = d.cust.conds.filter(function (x) { return x.k === k; })[0];
+      return '<span>' + K[k] + '</span><div class="track"><div class="fill" style="width:' + c[k] * 10 + '%"></div>' + (q ? '<div class="mark" style="left:' + q.v * 10 + '%"></div>' : '') + '</div><span>' + c[k] + '</span>';
+    }).join('');
+    var stage = function (w) { return /비|더운/.test(w) ? '보관 · 날씨' : /쿨링|하얀 콩/.test(w) ? '식히기' : /들쭉날쭉|단내|단단한 콩/.test(w) ? '생두 · 로스팅' : '로스팅'; };
+    var path = '<ul class="path">' + res.path.map(function (p) {
+      var known = !p.rule || p.rule === 'gear' || S.known.indexOf(p.rule) >= 0;
+      return '<li' + (known ? '' : ' class="unk"') + '><span class="st">' + stage(p.why) + '</span>' + (known ? p.why : '??? 아직 모르는 무언가') + (p.k ? '<span class="d ' + (p.v > 0 === (p.k !== 'bitter') ? 'up' : 'dn') + '">' + K[p.k] + ' ' + (p.v > 0 ? '+' : '') + p.v + '</span>' : '') + '</li>';
+    }).join('') + '</ul>';
+    var react = j.n === 2 ? ['이거예요. 라떼에 넣으니까 딱 초콜릿 같아요.', '와, 밝은데 달아요. 손님들이 벌써 물어봐요.', '얼음 녹아도 맛이 버텨요. 딱 원하던 거예요.'][S.day] : j.n === 1 ? '음, 반은 맞았어요. ' + ['라떼에 넣으면 조금 아쉬워요.', '산뜻함이든 단맛이든 하나가 모자라요.', '묵직함이든 깔끔함이든 하나가 아쉬워요.'][S.day] : '오늘 건 우리 가게랑은 좀 안 맞네요. 다음엔 기대할게요.';
+    return '<p class="kicker">' + d.label + ' · ' + b.name + ' · ' + C.fmt(s.t) + '에 배출</p><h2>식혀서 한 모금</h2>' +
+      '<div class="card"><ul class="taste">' + tt.words.map(function (w) { return '<li>' + w + '</li>'; }).join('') + tt.flaws.map(function (w) { return '<li class="flaw">✗ ' + w + '</li>'; }).join('') + '</ul></div>' +
+      (S.trial ? '<div class="card"><p class="small">시험 볶기라 손님에게는 보내지 않았어요(3만 원). ' + d.cust.who + '이라면 이 맛을 어떻게 생각할지 짐작해 보세요.</p></div>' :
+      '<div class="card"><p class="quote">"' + react + '"</p><p class="small">— ' + d.cust.who + '</p>' +
+      '<p class="small">대금 <b>' + won(j.pay) + '</b> − 생두 ' + won(C.R.beanCost) + (S.short ? ' − 무게 모자람 ' + won(S.short) : '') + ' = <b>' + won(j.pay - C.R.beanCost - S.short) + '</b> 남음</p></div>') +
+      (S.newFound.length ? '<div class="card found-new"><b>새로 알아냈어요!</b><ul>' + S.newFound.map(function (id) { var L = law(id); return '<li>' + L.found + '<br><span class="small muted">"' + L.riddle + '" — 이런 뜻이었어요.</span></li>'; }).join('') + '</ul></div>' : '') +
+      (S.nudge ? '<div class="card nudge"><b>' + (S.nudge.plain ? '스승님 메모 뒷면에 한 줄 더 있었어요' : '문득 스승님 메모가 떠올라요') + '</b><p>' + (S.nudge.plain ? law(S.nudge.id).found : '"' + law(S.nudge.id).riddle + '"') + '</p>' + (S.nudge.plain ? '<p class="small muted">이대로 해 보고 맞으면 발견 노트에 적혀요.</p>' : '<p class="small muted">한 번 더 막히면 더 쉽게 알려 줄게요.</p>') + '</div>' : '') +
+      '<div class="card note-new"><b>노트에 적었어요</b><p class="small">' + S.notes[S.notes.length - 1].text + '</p></div>' +
+      '<details><summary><b>왜 이런 맛이 났을까?</b></summary>' +
+      '<div class="bars">' + bars + '</div>' +
+      (S.trial ? '' : '<p>' + d.cust.conds.map(function (q, i) { return '<span class="chip ' + (j.ok[i] ? 'ok' : 'no') + '">' + (j.ok[i] ? '✓ ' : '✗ ') + condText(q) + '</span>'; }).join('') + '</p>') +
+      '<h3 class="small">' + tm('배치가 지나온 길') + '</h3>' + path + '</details>' +
+      '<div class="row" style="margin:16px 0">' + (S.trial ? '<button class="btn" data-act="back">창고로 돌아가기</button>' : '<button class="btn" data-act="next">' + (S.day < 2 ? '하루 마무리' : '금요일로') + '</button>') + '</div>';
+  }
+
+  function gearScreen() {
+    var left = C.GEAR.filter(function (x) { return S.gear.indexOf(x.id) < 0; });
+    Scene.set({ time: 'evening', roasting: false, smoke: 0, gear: S.gear, guest: false });
+    return '<p class="kicker">' + C.DAYS[S.day].label + ' 저녁</p><h1>가게에 하나 들일까요?</h1>' +
+      '<p>스승님 옛 친구가 쓰던 물건을 그냥 가져가래요. 하나만 고를 수 있어요. 고른 건 이번 주 끝까지 가게에 남아요.</p>' +
+      '<p class="small muted">내일 날씨: <b>' + C.DAYS[S.day + 1].wName + '</b> — ' + C.DAYS[S.day + 1].wLine + '</p>' +
+      left.map(function (x) { return '<button class="choice" data-act="gear" data-id="' + x.id + '"><b>' + x.name + '</b> <span class="chip">' + x.stage + ' 단계</span><div>' + x.line + '</div></button>'; }).join('') +
+      '<button class="btn ghost" data-act="gear" data-id="">아무것도 안 들이기</button>';
+  }
+
+  function end() {
+    var ok = S.cash >= C.R.rent && S.happy >= 2;
+    Scene.set({ time: 'evening', weather: 'clear', roasting: false, smoke: 0, gear: S.gear, guest: true });
+    var lines = S.results.map(function (r) { return '<li>' + r.day + ' · ' + r.cust + ' — ' + (r.n === 2 ? '기뻐함' : r.n === 1 ? '반쯤' : '아쉬움') + ' (' + r.bean + ', 배출 ' + r.drop + '℃)</li>'; }).join('');
+    return '<p class="kicker">금요일 밤, 마감</p><h1>' + (ok ? '이번 주를 버텼어요' : '이번 주는 조금 모자랐어요') + '</h1>' +
+      '<p>불을 끄고 드럼이 식는 소리를 들어요. 단골 한 분이 남아 마지막 잔을 비워요. 고양이는 여전히 자루 위에서 자요.</p>' +
+      '<div class="card"><p>현금 <b>' + won(S.cash) + '</b> / 임대료 ' + won(C.R.rent) + ' ' + (S.cash >= C.R.rent ? '✓' : '✗') + '<br>기뻐한 단골 <b>' + S.happy + '</b>/3 ' + (S.happy >= 2 ? '✓' : '✗') + '</p><ul class="small">' + lines + '</ul></div>' +
+      bookBlock(true) + '<p class="kicker">작업대 서랍에서</p><div class="note"><p>찢긴 쪽 하나가 나왔어요. 스승님 글씨예요.</p><p>"크랙은 귀로 먼저 온다. 탁, 첫 소리가 나면 그때부터 숨을 세라. 단맛은 기다려 주는 만큼 오고, 너무 기다리면 떠난다."</p></div>' +
+      (ok ? '' : '<p class="muted">괜찮아요. 노트 한 쪽은 남았어요. 다음 주엔 조금 더 잘할 거예요.</p>') +
+      '<div class="card"><b>해 보고 알려 주세요</b><ol class="small"><li>수수께끼 메모를 풀고 규칙을 알아내는 게 머리 쓰는 재미가 있었나요? 너무 어려웠나요?</li><li>시험 볶기로 실험해 보고 싶어졌나요?</li><li>가게 그림, 비 오는 창, 저녁 마감 장면이 쉬어 가는 느낌을 주나요?</li></ol></div>' +
+      '<div class="sticky"><button class="btn" data-act="again">처음부터 다시</button></div>';
+  }
+
+  // ---------- 동작 ----------
+  function showTip(k) {
+    var el = document.getElementById('tip');
+    el.innerHTML = '<button type="button" class="x" data-act="tipx" aria-label="닫기">×</button><b>' + k + '</b><p>' + GLOSS[k] + '</p>';
+    el.classList.add('on');
+  }
+  // 식힘판: 볶은 원두 40알. 덜 여문 콩(퀘이커)은 혼자 하얗다. 크기가 섞인 콩은 색이 들쭉날쭉하다.
+  function toTray() {
+    var s = S.roast, b = C.bean(s.beanId), n = 40, q = b.look.quakers || 0, sp = C.spreadOf(b), seed = s.t + b.id.length * 31;
+    var rnd = function () { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+    var qi = []; while (qi.length < q) { var k = Math.floor(rnd() * n); if (qi.indexOf(k) < 0) qi.push(k); }
+    var beans = []; for (var i = 0; i < n; i++) { var isQ = qi.indexOf(i) >= 0; beans.push({ q: isQ, out: false, col: isQ ? C.beanColor(Math.max(s.bt - 26, 160) - 4 * rnd()) : C.beanColor(s.bt + (rnd() - 0.5) * 2 * (sp + 1.5)), sz: 0.85 + rnd() * 0.3 * (sp >= 4 ? 2 : 1), rot: Math.round((rnd() - 0.5) * 30) }); }
+    S.tray = { beans: beans };
+    if (!q) { s.quakersLeft = 0; s.quakersPicked = 0; s.goodPicked = 0; finishRoast(); return; }
+    S.screen = 'tray'; render();
+  }
+  function trayScreen() {
+    var s = S.roast, b = C.bean(s.beanId);
+    Scene.set({ roasting: false, smoke: 0 });
+    return '<p class="kicker">' + C.DAYS[S.day].label + ' · ' + b.name + ' · ' + C.fmt(s.t) + '에 배출</p><h2>' + tm('식힘판') + '에서 식히는 중</h2>' +
+      '<p>원두가 판 위에서 돌며 식어요. 혼자 색이 다른 콩이 보이면 눌러서 덜어 내세요. 다시 누르면 되돌려요. 멀쩡한 콩을 많이 덜면 납품 무게가 모자라요.</p>' +
+      '<div class="tray" role="group" aria-label="식힘판의 원두">' + S.tray.beans.map(function (x, i) { return '<button class="tb' + (x.q ? ' q' : '') + '" data-act="pick" data-id="' + i + '" aria-pressed="false" aria-label="' + (x.q ? '연한 원두' : '원두') + ' ' + (i + 1) + '" style="--c:' + x.col + ';--s:' + x.sz.toFixed(2) + ';--r:' + x.rot + 'deg"></button>'; }).join('') + '</div>' +
+      '<p class="small muted" id="trayN"></p>' +
+      '<div class="sticky"><button class="btn" data-act="traydone">다 골랐어요, 맛보기</button></div>';
+  }
+
+  function finishRoast() {
+    stopTimer();
+    var s = S.roast; S.res = C.cup(s); S.judge = C.judge(S.day, S.res.cup);
+    S.newFound = C.discover(s, S.res, S.known); S.known = S.known.concat(S.newFound); saveKnown();
+    // 막혔을 때 조금씩 더 알려 주기: 맛을 가장 많이 깎은 '모르는 원인' 하나
+    S.nudge = null;
+    var conds = C.DAYS[S.day].cust.conds, bad = S.res.path.filter(function (p) {
+      if (!p.rule || p.rule === 'gear' || S.known.indexOf(p.rule) >= 0 || !p.k || Math.abs(p.v) < 0.3) return false;
+      return conds.some(function (q) { return q.k === p.k && (q.op === '>=' ? p.v < 0 : p.v > 0); });
+    }).sort(function (x, y) { return Math.abs(y.v) - Math.abs(x.v); })[0];
+    if (bad && (S.trial || S.judge.n < 2)) { var c = (S.nudges[bad.rule] = (S.nudges[bad.rule] || 0) + 1); S.nudge = { id: bad.rule, plain: c >= 2 }; }
+    var tt = C.taste(S.res), dv = s.fcAt === null ? '크랙 전' : '크랙 뒤 ' + (s.t - s.fcAt) + '초';
+    S.short = (!S.trial && s.goodPicked > 2) ? Math.ceil((s.goodPicked - 2) / 2) : 0;
+    if (S.trial) S.cash -= 3; else { S.cash += S.judge.pay - C.R.beanCost - S.short; if (S.judge.n === 2) S.happy++; }
+    S.notes.push({ bean: s.beanId, text: (S.trial ? '[시험] ' : '') + C.DAYS[S.day].wName + ' · ' + C.bean(s.beanId).name + ' · ' + dv + ', ' + S.res.dropT + '℃ → ' + tt.words.slice(0, 2).join(', ') + (tt.flaws.length ? ', ' + tt.flaws[0] : '') + (S.trial ? '' : ' (' + (S.judge.n === 2 ? '단골이 기뻐함' : S.judge.n === 1 ? '반쯤' : '빗나감') + ')') });
+    saveNotes();
+    if (!S.trial) S.results.push({ day: C.DAYS[S.day].label, cust: C.DAYS[S.day].cust.name, n: S.judge.n, bean: C.bean(s.beanId).name, drop: S.res.dropT });
+    S.screen = 'result'; render();
+  }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-act]'); if (!t) return;
+    var a = t.dataset.act, id = t.dataset.id;
+    if (a === 'term') { showTip(id); return; }
+    if (a === 'tipx') { document.getElementById('tip').classList.remove('on'); return; }
+    document.getElementById('tip').classList.remove('on');
+    if (a === 'start') { S.screen = 'day'; render(); }
+    else if (a === 'inspect') { S.look = id; S.screen = 'inspect'; render(); }
+    else if (a === 'back') { S.screen = 'day'; render(); }
+    else if (a === 'sense') { (S.seen[S.look] = S.seen[S.look] || {})[id] = 1; render(); }
+    else if (a === 'trier') { var s0 = S.roast, se = C.senses(s0), inC = C.bandName(s0.it); s0.log.push({ t: s0.t, k: 'info', text: '반 갈라 보니 겉은 ' + se.color + ', 속은 ' + (inC === se.color ? '겉과 같은 색(다 따라왔어요)' : inC + '(겉보다 덜 익었어요)') + '. ' + se.smell + '.', cut: [C.beanColor(s0.bt), C.beanColor(s0.it)] }); paintRoast(); }
+    else if (a === 'trial') { S.trial = true; S.trials++; S.beanId = id; S.roast = C.newRoast(id, S.day, S.gear); S.h = 4; S.a = 1; S.screen = 'roast'; render(); }
+    else if (a === 'bean') { S.trial = false; S.beanId = id; S.roast = C.newRoast(id, S.day, S.gear); S.h = 4; S.a = 1; S.screen = 'roast'; render(); }
+    else if (a === 'heat' || a === 'air') { if (a === 'heat') S.h = +id; else S.a = +id; t.parentNode.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === t); }); paintRoast(); }
+    else if (a === 'run') { if (timer) stopTimer(); else startTimer(); paintRoast(); }
+    else if (a === 'drop') { stopTimer(); C.drop(S.roast); toTray(); }
+    else if (a === 'pick') { var bi = S.tray.beans[+id]; bi.out = !bi.out; t.classList.toggle('out', bi.out); t.setAttribute('aria-pressed', bi.out); var nOut = S.tray.beans.filter(function (x) { return x.out; }).length; document.getElementById('trayN').textContent = nOut ? nOut + '알 덜어 냈어요' : ''; }
+    else if (a === 'traydone') { var sr = S.roast, qs = S.tray.beans.filter(function (x) { return x.q; }); sr.quakersPicked = qs.filter(function (x) { return x.out; }).length; sr.quakersLeft = qs.length - sr.quakersPicked; sr.goodPicked = S.tray.beans.filter(function (x) { return !x.q && x.out; }).length; finishRoast(); }
+    else if (a === 'next') { if (S.day < 2) { S.screen = 'gear'; render(); } else { S.screen = 'end'; render(); } }
+    else if (a === 'gear') { if (id) S.gear.push(id); S.day++; S.trials = 0; S.screen = 'day'; render(); }
+    else if (a === 'again') { fresh(); render(); }
+  });
+
+  document.addEventListener('toggle', function (e) { if (e.target.id === 'gdet') { S.showGraph = e.target.open; paintRoast(); } }, true);
+  window.__S = function () { return S; };
+  render();
+})();
+</script>
+</body></html>
