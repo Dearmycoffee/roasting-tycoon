@@ -137,6 +137,7 @@
     var bb = C.bean(s.beanId), fits = { sugar: bb.look.kind === 'natural', big: bb.look.size >= 0.95, mixed: C.spreadOf(bb) >= 4 };
     var pool = { dry: ['hard', 'soft', 'wet', 'hot', 'sugar'], maillard: ['big', 'sweetband'], dev: ['devshort', 'big', 'mixed', 'sweetband', 'light', 'dark', 'smoke'] }[ph].filter(function (id) { return S.known.indexOf(id) < 0 && fits[id] !== false; });
     if (!pool.length) return '이 단계에서 아는 건 다 알아냈어요.';
+    if (ph === 'dry' && fits.sugar && pool.indexOf('sugar') > 0) pool.unshift(pool.splice(pool.indexOf('sugar'), 1)[0]); // 이슈 #24: 단내 콩은 그을림 힌트를 먼저
     return '스승님 메모 한 줄: <i>"' + law(pool[0]).riddle + '"</i>';
   }
 
