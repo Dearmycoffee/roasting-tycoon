@@ -48,6 +48,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outli
 .hud{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line)}
 .hud div{padding:6px 14px;display:flex;flex-direction:column;border-right:1px solid var(--line)} .hud div:last-child{border-right:0}
 .hud span{font-size:12px;color:var(--muted)} .hud b{font-size:17px;font-variant-numeric:tabular-nums}
+.topmore>summary{display:none}
 .status{display:grid;grid-template-columns:1.5fr 1fr 1.2fr 1fr 1fr;border-top:1px solid var(--line)}
 .stat{padding:8px 12px;display:flex;flex-direction:column;gap:2px;border-right:1px solid var(--line);min-width:0} .stat:last-child{border-right:0}
 .stat .lbl,.perks .lbl{font-size:11px;color:var(--muted);letter-spacing:.04em}
@@ -156,7 +157,7 @@ blockquote{margin:0;border-left:3px solid var(--roast);padding:6px 14px;backgrou
 .codex summary{cursor:pointer;color:var(--muted)}
 .codex ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px}
 .codex h3{margin-top:12px} .codex li{border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;background:var(--bg)} .codex li span{display:block;color:var(--muted)} .codex .unk{border-style:dashed;color:var(--muted)}
-@media (max-width:600px){.srow2{grid-template-columns:56px auto} .srow2>span:last-child{grid-column:1/-1} .status{grid-template-columns:1fr 1fr} .status .stat{border-right:0;border-bottom:1px solid var(--line)} .status .stat.rep{grid-column:1/-1} .status .stat:nth-child(2),.status .stat:nth-child(4){border-right:1px solid var(--line)} .status .stat:nth-child(4),.status .stat:nth-child(5){border-bottom:0} .goal{grid-template-columns:1fr auto} .goal .bar{grid-column:1/-1} .arow{grid-template-columns:1fr auto} .arow .pay{grid-column:1} .cards,.cards.three,.opts.beans{grid-template-columns:1fr} .stage{padding:16px} h2{font-size:22px} .steps li{font-size:12px} .hud div{padding:6px 10px}}
+@media (max-width:600px){.scene svg{max-height:130px;object-fit:cover} .topmore>summary{display:block;padding:8px 12px;font-size:13px;color:var(--muted);cursor:pointer;border-top:1px solid var(--line)} .srow2{grid-template-columns:56px auto} .srow2>span:last-child{grid-column:1/-1} .status{grid-template-columns:1fr 1fr} .status .stat{border-right:0;border-bottom:1px solid var(--line)} .status .stat.rep{grid-column:1/-1} .status .stat:nth-child(2),.status .stat:nth-child(4){border-right:1px solid var(--line)} .status .stat:nth-child(4),.status .stat:nth-child(5){border-bottom:0} .goal{grid-template-columns:1fr auto} .goal .bar{grid-column:1/-1} .arow{grid-template-columns:1fr auto} .arow .pay{grid-column:1} .cards,.cards.three,.opts.beans{grid-template-columns:1fr} .stage{padding:16px} h2{font-size:22px} .steps li{font-size:12px} .hud div{padding:6px 10px}}
 @media (prefers-reduced-motion:reduce){.bob{animation:none}}
 .term{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-decoration:underline dotted;text-decoration-color:var(--accent);text-underline-offset:3px;cursor:help}
 .term:hover{color:var(--accent)} .mestat .term{font-weight:600}
@@ -845,13 +846,14 @@ if (typeof module !== 'undefined') module.exports = Scene;
     const sale = x.sale.map(n => '<span class="chip">' + n + '</span>').join('');
     return '<section class="shop-view">' + scene +
       '<div class="hud"><div><span>주차</span><b>' + S.week + ' / ' + C.RULES.weeks + '</b></div><div><span>현금</span><b>' + won(S.cash) + '</b></div><div><span>' + tm('이번 주 임대료','임대료') + '</span><b>' + won(C.rentOf(S, S.week)) + '</b></div></div>' +
+      '<details class="topmore" data-keep="topmore"' + (window.innerWidth > 600 ? ' open' : '') + '><summary>내 가게 자세히 · 평판 ' + x.rep + ' ' + t.name + '</summary>' +
       '<div class="status">' +
         '<div class="stat rep"><div class="row"><span class="lbl">' + tm('평판') + '</span><b>' + x.rep + ' <em>' + t.name + '</em></b></div><span class="bar"><i style="width:' + pct + '%"></i></span><span class="sub">' + (nx ? nx.name + '까지 ' + (nx.min - x.rep) + ' · ' + nx.desc : '최고 단계') + '</span></div>' +
         '<div class="stat"><span class="lbl">' + tm('생산') + '</span><b>로스터 ' + x.roasters + '대</b><span class="sub">' + (x.preheat ? '예열 자동' : '첫 배치 ' + tm('예열 부족')) + '</span></div>' +
         '<div class="stat"><span class="lbl">' + tm('안목') + '</span><b>' + x.eye + '</b><span class="sub">생두 ' + x.beans + '종 · 스페셜티 이상 ' + x.fineChance + '%</span></div>' +
         '<div class="stat"><span class="lbl">' + tm('커피 지수') + '</span><b>' + x.index + ' <em class="' + (x.index > x.idxPrev ? 'neg' : x.index < x.idxPrev ? 'pos' : '') + '">' + (x.index > x.idxPrev ? '▲' : x.index < x.idxPrev ? '▼' : '') + '</em></b><span class="sub">' + (S.idxNews ? '다음 주 ' + (S.idxNews.d > 0 ? '오를 듯' : '내릴 듯') : '다음 주 잠잠') + '</span></div>' +
         '<div class="stat"><span class="lbl">' + tm('판로') + '</span><b>거래처 ' + x.custs + '곳</b><span class="sub">' + (x.income ? '구독 +' + x.income + '만/주' : '매주 새로') + '</span></div>' +
-      '</div>' + meRow() + goalRow() +
+      '</div>' + meRow() + '</details>' + goalRow() +
       (flavor || sale || S.heir.length ? '<div class="perks">' + (S.heir.length ? '<div><span class="lbl">' + tm('유물') + '</span>' + S.heir.map(id => '<span class="chip heir" title="' + esc(heir(id).desc) + '">' + heir(id).name + '</span>').join('') + '</div>' : '') + (flavor ? '<div><span class="lbl">' + tm('맛 보정') + '</span>' + flavor + '</div>' : '') + (sale ? '<div><span class="lbl">' + tm('판매 보너스') + '</span>' + sale + '</div>' : '') + '</div>' : '') +
       (S.relics.length ? '<details class="gear" data-keep="gear"><summary>가진 장비 ' + S.relics.length + '개 자세히</summary><ul>' + S.relics.map(id => { const r = relic(id); return '<li><em>' + r.kind + '</em><b>' + r.name + '</b><span>' + esc(r.desc) + '</span></li>'; }).join('') + '</ul></details>' : '') +
       '</section>';
